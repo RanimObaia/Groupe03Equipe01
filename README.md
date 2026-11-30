@@ -14,6 +14,7 @@ CampusSave met en relation les étudiants de l'ESSECT avec les restaurants et ca
 | Ahmed | Backend · Commandes, QR code de retrait, notifications push |
 | Ines | Web · Espace commerçant et admin · Diagrammes UML |
 | Azer | Mobile · Application Flutter |
+| Hamza | Web · Page « Mon profil » de l'espace commerçant |
 
 ## Architecture
 
