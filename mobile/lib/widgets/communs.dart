@@ -17,8 +17,17 @@ class Cloche extends StatelessWidget {
 
   static const _icones = {'BOULANGERIE': Icons.bakery_dining_outlined, 'PATISSERIE': Icons.cake_outlined, 'BOISSONS': Icons.local_drink_outlined};
 
+  // Le backend renvoie « /photos/nom.jpg » (photos du site) : ces photos sont aussi dans l'app (assets/photos/).
+  String? get _photo {
+    final p = photoUrl?.trim();
+    if (p == null || p.isEmpty) return null;
+    if (p.startsWith('/photos/')) return 'assets$p';
+    return p;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final photo = _photo;
     return Container(
       width: largeur,
       height: hauteur,
@@ -28,12 +37,12 @@ class Cloche extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(alignment: Alignment.center, fit: StackFit.expand, children: [
-        if (photoUrl != null)
-          (photoUrl!.startsWith('assets/')
-              ? Image.asset(photoUrl!, fit: BoxFit.cover)
-              : Image.network(photoUrl!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox()))
-        else
-          Icon(_icones[categorie] ?? Icons.ramen_dining_outlined, color: C.creme, size: largeur * 0.4),
+        // Toujours l'icône dessous : elle reste visible si la photo ne se charge pas
+        Icon(_icones[categorie] ?? Icons.ramen_dining_outlined, color: C.creme, size: largeur * 0.4),
+        if (photo != null)
+          (photo.startsWith('assets/')
+              ? Image.asset(photo, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox())
+              : Image.network(photo, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox())),
         if (remise != null)
           Positioned(
             bottom: 6,

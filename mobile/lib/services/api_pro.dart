@@ -17,11 +17,14 @@ abstract class ApiPro {
   Future<void> modifierOffre(String id, Json data); // PUT /offers/:id
   Future<void> retirerOffre(String id); // DELETE /offers/:id
   Future<Json> statsCommercant(); // GET /stats/merchant
+  Future<Json?> monCommerce(); // GET /shops/mine (null si le commerçant n'a pas encore de commerce)
 
   // ---------- Administrateur ----------
   Future<List<Json>> commerces(String statut); // GET /admin/shops?statut=
   Future<void> decider(String id, String decision); // PATCH /admin/shops/:id/validate
   Future<Json> statsAdmin(); // GET /stats/admin
+  Future<List<Json>> utilisateurs({String role = ''}); // GET /admin/users?role=
+  Future<Json> changerActif(String id, bool actif); // PATCH /admin/users/:id { actif }
 }
 
 // ===================== Vrai backend =====================
@@ -56,6 +59,16 @@ class ApiProHttp implements ApiPro {
   Future<Json> statsCommercant() async => _m(await _h.requete('GET', '/stats/merchant'));
 
   @override
+  Future<Json?> monCommerce() async {
+    try {
+      return _m(await _h.requete('GET', '/shops/mine'));
+    } on ApiException catch (e) {
+      if (e.code == 'COMMERCE_INTROUVABLE') return null;
+      rethrow;
+    }
+  }
+
+  @override
   Future<List<Json>> commerces(String statut) async =>
       _l(await _h.requete('GET', '/admin/shops', params: statut.isEmpty ? null : {'statut': statut}));
 
@@ -64,6 +77,13 @@ class ApiProHttp implements ApiPro {
 
   @override
   Future<Json> statsAdmin() async => _m(await _h.requete('GET', '/stats/admin'));
+
+  @override
+  Future<List<Json>> utilisateurs({String role = ''}) async =>
+      _l(await _h.requete('GET', '/admin/users', params: role.isEmpty ? null : {'role': role}));
+
+  @override
+  Future<Json> changerActif(String id, bool actif) async => _m(await _h.requete('PATCH', '/admin/users/$id', corps: {'actif': actif}));
 }
 
 // ===================== Mode démo (sans serveur) =====================
@@ -74,15 +94,32 @@ class ApiProMock implements ApiPro {
   int _seq = 10;
   static String _iso(Duration d) => DateTime.now().add(d).toUtc().toIso8601String();
 
+  static String _ilYa(Duration d) => DateTime.now().subtract(d).toUtc().toIso8601String();
+
   final List<Json> _commandes = [
-    {'id': 'c1', 'code': 'CS-2048', 'statut': 'PAYEE', 'montantTotal': 7500, 'dateCommande': DateTime.now().subtract(const Duration(minutes: 40)).toUtc().toIso8601String(), 'lignes': [{'titre': 'Panier du soir', 'quantite': 2}]},
-    {'id': 'c2', 'code': 'CS-2047', 'statut': 'RECUPEREE', 'montantTotal': 3500, 'dateCommande': DateTime.now().subtract(const Duration(hours: 5)).toUtc().toIso8601String(), 'lignes': [{'titre': 'Viennoiseries', 'quantite': 1}]},
-    {'id': 'c3', 'code': 'CS-2049', 'statut': 'PRETE', 'montantTotal': 4000, 'dateCommande': DateTime.now().subtract(const Duration(minutes: 15)).toUtc().toIso8601String(), 'lignes': [{'titre': 'Plat du jour', 'quantite': 1}]},
+    {'id': 'c1', 'code': 'CS-7KQ3PX', 'statut': 'PAYEE', 'montantTotal': 3000, 'emailEtudiant': 'yasmine@demo.tn', 'dateCommande': _ilYa(const Duration(minutes: 40)), 'heureDebutRecuperation': _iso(const Duration(minutes: 30)), 'heureFinRecuperation': _iso(const Duration(hours: 3)), 'lignes': [{'titre': 'Capucin + croissant', 'quantite': 2, 'prixUnitaire': 1500}]},
+    {'id': 'c3', 'code': 'CS-M4T8RW', 'statut': 'PAYEE', 'montantTotal': 2000, 'emailEtudiant': 'sami@demo.tn', 'dateCommande': _ilYa(const Duration(minutes: 12)), 'heureDebutRecuperation': _iso(const Duration(hours: 1)), 'heureFinRecuperation': _iso(const Duration(hours: 4)), 'lignes': [{'titre': 'Chapati thon-fromage', 'quantite': 1, 'prixUnitaire': 2000}]},
+    {'id': 'c4', 'code': 'CS-B2H9ZN', 'statut': 'PRETE', 'montantTotal': 3600, 'emailEtudiant': 'ines@demo.tn', 'dateCommande': _ilYa(const Duration(hours: 1)), 'heureDebutRecuperation': _ilYa(const Duration(minutes: 10)), 'heureFinRecuperation': _iso(const Duration(hours: 2)), 'lignes': [{'titre': 'Jus de fraise (33 cl)', 'quantite': 2, 'prixUnitaire': 1800}]},
+    {'id': 'c2', 'code': 'CS-2047', 'statut': 'RECUPEREE', 'montantTotal': 1500, 'emailEtudiant': 'yasmine@demo.tn', 'dateCommande': _ilYa(const Duration(hours: 5)), 'heureDebutRecuperation': _ilYa(const Duration(hours: 4)), 'heureFinRecuperation': _ilYa(const Duration(hours: 2)), 'lignes': [{'titre': 'Capucin + croissant', 'quantite': 1, 'prixUnitaire': 1500}]},
+  ];
+
+  final Json _commerce = {
+    'id': 'demo-cafe-chez-nous', 'nom': 'Café Chez Nous', 'type': 'CAFETERIA', 'statutValidation': 'VALIDE',
+    'adresse': "Avenue Ali Trad, Montfleury, Tunis (en face de l'ESSECT)", 'horairesOuverture': '05:00 - 00:00',
+    'description': 'Le café juste en face de la fac : boissons chaudes, jus et petite restauration.',
+  };
+
+  final List<Json> _utilisateurs = [
+    {'id': 'u1', 'prenom': 'Yasmine', 'nom': 'Ben Ali', 'email': 'yasmine@demo.tn', 'role': 'student', 'actif': true, 'dateInscription': _ilYa(const Duration(days: 3))},
+    {'id': 'u2', 'prenom': 'Sami', 'nom': 'Ben Amor', 'email': 'cheznous@demo.tn', 'role': 'merchant', 'actif': true, 'dateInscription': _ilYa(const Duration(days: 6))},
+    {'id': 'u3', 'prenom': 'Rim', 'nom': 'Chebbi', 'email': 'layal@demo.tn', 'role': 'merchant', 'actif': true, 'dateInscription': _ilYa(const Duration(days: 8))},
+    {'id': 'u4', 'prenom': 'Compte', 'nom': 'Suspendu', 'email': 'suspendu@demo.tn', 'role': 'student', 'actif': false, 'dateInscription': _ilYa(const Duration(days: 10))},
+    {'id': 'u5', 'prenom': 'Admin', 'nom': 'CampusSave', 'email': 'admin@demo.tn', 'role': 'admin', 'actif': true, 'dateInscription': _ilYa(const Duration(days: 20))},
   ];
 
   final List<Json> _offres = [
-    {'id': 'o1', 'titre': 'Panier du soir', 'description': 'Plats du jour invendus', 'categorie': 'PLATS', 'prixInitial': 9000, 'prixReduit': 4500, 'quantiteDisponible': 5, 'statut': 'ACTIVE', 'regimes': <String>[], 'recurrente': false},
-    {'id': 'o2', 'titre': 'Viennoiseries', 'description': '', 'categorie': 'BOULANGERIE', 'prixInitial': 6000, 'prixReduit': 3000, 'quantiteDisponible': 0, 'statut': 'EPUISEE', 'regimes': <String>['VEGETARIEN'], 'recurrente': true},
+    {'id': 'o1', 'titre': 'Capucin + croissant', 'description': 'La pause entre deux cours.', 'categorie': 'BOISSONS', 'prixInitial': 3500, 'prixReduit': 1500, 'quantiteDisponible': 6, 'statut': 'ACTIVE', 'regimes': <String>['VEGETARIEN'], 'recurrente': true, 'photoUrl': '/photos/capucin-croissant.jpg'},
+    {'id': 'o2', 'titre': 'Chapati thon-fromage', 'description': 'Préparé à midi.', 'categorie': 'PLATS', 'prixInitial': 4500, 'prixReduit': 2000, 'quantiteDisponible': 0, 'statut': 'EPUISEE', 'regimes': <String>[], 'recurrente': false, 'photoUrl': '/photos/chapati.jpg'},
   ];
 
   final List<Json> _commerces = [
@@ -162,4 +199,19 @@ class ApiProMock implements ApiPro {
         'volume': 312500,
         'repasSauves': 74,
       });
+
+  @override
+  Future<Json?> monCommerce() => _attendre(Map<String, dynamic>.from(_commerce));
+
+  @override
+  Future<List<Json>> utilisateurs({String role = ''}) =>
+      _attendre(_utilisateurs.where((u) => role.isEmpty || u['role'] == role).map((u) => Map<String, dynamic>.from(u)).toList());
+
+  @override
+  Future<Json> changerActif(String id, bool actif) async {
+    final u = _utilisateurs.firstWhere((x) => x['id'] == id);
+    if (u['role'] == 'admin') _erreur('ACCES_REFUSE', 'Un compte administrateur ne peut pas être suspendu.');
+    u['actif'] = actif;
+    return _attendre(Map<String, dynamic>.from(u));
+  }
 }

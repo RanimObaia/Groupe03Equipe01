@@ -24,7 +24,7 @@ class _EcranCommandesState extends State<EcranCommandes> {
     _charger();
   }
 
-  void _charger() => setState(() => _liste = context.read<Session>().api.mesCommandes());
+ void _charger() => setState(() { _liste = context.read<Session>().api.mesCommandes(); });
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -92,7 +92,7 @@ class _EcranCommandeState extends State<EcranCommande> {
     _charger();
   }
 
-  void _charger() => setState(() => _c = context.read<Session>().api.commande(widget.id));
+  void _charger() => setState(() { _c = context.read<Session>().api.commande(widget.id); });
 
   void _pleinEcran(Commande c) {
     Navigator.push(context, MaterialPageRoute(fullscreenDialog: true, builder: (_) => QrPleinEcran(commande: c)));

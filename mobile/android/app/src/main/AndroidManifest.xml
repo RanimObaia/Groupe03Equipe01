@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- API CampusSave, carte OpenStreetMap, paiement Konnect -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Scanner le QR code de retrait (espace commerçant) -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
         android:label="CampusSave"
         android:usesCleartextTraffic="true"

@@ -18,6 +18,7 @@ dependencies:
   latlong2: ^0.10.1
   url_launcher: ^6.3.3
   material_ui: ^1.11.1
+  mobile_scanner: ^7.5.0
   # Notifications push (firebase_messaging) : à ajouter avec le fichier
   # google-services.json du projet Firebase ; en attendant, l'app lit les
   # notifications dans l'API (cloche + onglet Moi).

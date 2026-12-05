@@ -35,7 +35,7 @@ class _EcranOffresState extends State<EcranOffres> {
     _charger();
   }
 
-  void _charger() => setState(() => _chargement = context.read<Session>().api.offres(_filtres));
+  void _charger() => setState(() { _chargement = context.read<Session>().api.offres(_filtres); });
 
   @override
   void dispose() {
