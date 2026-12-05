@@ -1,4 +1,4 @@
-// Confirmation du paiement : vérification auprès de Konnect, passage à « Payée »,
+// Confirmation du paiement : vérification auprès de DHMAD, passage à « Payée »,
 // QR code de retrait, email de confirmation (ou annulation + email de refus).
 // La commande elle-même (création, stock, annulation) est gérée par le code
 // des commandes (branche d'Ahmed). Ce fichier suppose seulement qu'une commande
@@ -21,15 +21,15 @@ async function lireCommande(id) {
 }
 
 // Paiement confirmé : statut « Payée » + QR code, puis email (une seule fois,
-// même si Konnect appelle le webhook plusieurs fois)
-async function marquerPayee(id, paiementKonnect) {
+// même si DHMAD appelle le webhook plusieurs fois)
+async function marquerPayee(id, paiementDHMAD) {
   let nouveau = false;
   await db.runTransaction(async (t) => {
     const ref = orders().doc(id);
     const commande = (await t.get(ref)).data();
     if (commande.statut !== STATUT_COMMANDE.EN_ATTENTE_PAIEMENT) return; // déjà traitée
     nouveau = true;
-    const transaction = (paiementKonnect.transactions || []).find((tr) => tr.status === 'success');
+    const transaction = (paiementDHMAD.transactions || []).find((tr) => tr.status === 'success');
     t.update(ref, {
       statut: STATUT_COMMANDE.PAYEE,
       paiement: {
@@ -52,7 +52,7 @@ async function marquerPayee(id, paiementKonnect) {
   return lireCommande(id);
 }
 
-// Demande à la passerelle (Konnect ou simulation) où en est le paiement d'une commande en attente.
+// Demande à la passerelle (DHMAD ou simulation) où en est le paiement d'une commande en attente.
 // À appeler depuis le webhook ET quand l'application consulte la commande
 // (GET /orders/:id) : le paiement est alors confirmé même si le webhook
 // n'arrive pas (serveur en local, sans ngrok).
@@ -67,7 +67,7 @@ async function verifierPaiement(commande) {
   }
   if (!passe.estReussi(paiement)) return commande;
   if (Number(paiement.amount) !== commande.montantTotal) {
-    console.error(`Montant Konnect (${paiement.amount}) différent de la commande ${commande.code} (${commande.montantTotal}).`);
+    console.error(`Montant DHMAD (${paiement.amount}) différent de la commande ${commande.code} (${commande.montantTotal}).`);
     return commande;
   }
   return marquerPayee(commande.id, paiement);

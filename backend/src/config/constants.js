@@ -38,7 +38,7 @@ const STATUT_COMMANDE = Object.freeze({
   ANNULEE: "ANNULEE",
 });
 
-// Statuts du paiement Konnect enregistré dans la commande.
+// Statuts du paiement DHMAD enregistré dans la commande.
 const STATUT_PAIEMENT = Object.freeze({
   INITIE: "INITIE",
   REUSSI: "REUSSI",

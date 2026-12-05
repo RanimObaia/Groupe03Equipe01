@@ -2,7 +2,7 @@
 // rappels de retrait, republication des offres récurrentes.
 // Nettoyage automatique des commandes non payées.
 // Toutes les 5 minutes, le serveur relit les commandes EN_ATTENTE_PAIEMENT :
-// il demande d'abord à Konnect si le paiement a abouti (on n'annule jamais une
+// il demande d'abord à DHMAD si le paiement a abouti (on n'annule jamais une
 // commande payée), puis annule celles de plus de 30 minutes et rend le stock.
 // Sans ça, une commande abandonnée bloquerait le stock jusqu'à ce que l'étudiant
 // revienne sur « Mes commandes ».

@@ -10,22 +10,23 @@ require.cache[require.resolve('../src/config/firebase')] = {
   loaded: true, exports: fake,
 };
 Object.assign(process.env, {
-  NODE_ENV: 'test', KONNECT_API_URL: 'https://konnect.test/api/v2', KONNECT_API_KEY: 'cle', KONNECT_WALLET_ID: 'w',
+  NODE_ENV: 'test', dhmad_API_URL: 'https://dhmad.test/api/v1', dhmad_API_KEY: 'cle', dhmad_WALLET_ID: 'w',
   WEB_APP_URL: 'http://web.test', BACKEND_PUBLIC_URL: 'http://api.test', MAIL_USER: 'equipe@test.tn', MAIL_APP_PASSWORD: 'y',
 });
 
-const paiementsKonnect = new Map();
+const paiementsDhmad = new Map();
 const vraiFetch = global.fetch;
 let nbInit = 0;
 global.fetch = async (url, options = {}) => {
-  if (!String(url).startsWith('https://konnect.test')) return vraiFetch(url, options);
-  if (url.endsWith('/payments/init-payment')) {
+  if (!String(url).startsWith('https://dhmad.test')) return vraiFetch(url, options);
+  if (url.endsWith('/charges') && options.method === 'POST') {
     const ref = `ref${(nbInit += 1)}`;
-    paiementsKonnect.set(ref, { status: 'pending', amount: JSON.parse(options.body).amount, transactions: [] });
-    return new Response(JSON.stringify({ payUrl: `https://pay.test/${ref}`, paymentRef: ref }), { status: 200 });
+    paiementsDhmad.set(ref, { status: 'pending', amount: Math.round(JSON.parse(options.body).amount * 1000) });
+    return new Response(JSON.stringify({ charge: { id: ref, url: `https://pay.test/${ref}` } }), { status: 200 });
   }
-  const ref = decodeURIComponent(url.split('/payments/')[1]);
-  return new Response(JSON.stringify({ payment: paiementsKonnect.get(ref) }), { status: 200 });
+  const ref = decodeURIComponent(url.split('/charges/')[1]);
+  const p = paiementsDhmad.get(ref);
+  return new Response(JSON.stringify({ charge: { status: p.status === 'completed' ? 'paid' : p.status, amountTnd: p.amount / 1000 } }), { status: 200 });
 };
 
 const emails = [];
@@ -86,14 +87,14 @@ async function commanderEtLancerPaiement(quantite = 2) {
 
 // ---------------- Paiement : e-mail de refus ----------------
 
-test('paiement refusé (retour Konnect en échec) : commande annulée, stock remis, e-mail de refus envoyé une fois', async () => {
+test('paiement refusé (retour dhmad en échec) : commande annulée, stock remis, e-mail de refus envoyé une fois', async () => {
   const id = await commanderEtLancerPaiement(2);
   assert.equal(lire('offers/o1').quantiteDisponible, 3);
   const r = await appeler('POST', `/orders/${id}/cancel`, ETU);
   assert.equal(r.status, 200);
   assert.equal(r.body.statut, 'ANNULEE');
   assert.equal(r.body.paiement.statut, 'ECHOUE');
-  assert.ok(r.body.paiement.reference, 'la référence Konnect est gardée');
+  assert.ok(r.body.paiement.reference, 'la référence dhmad est gardée');
   assert.equal(lire('offers/o1').quantiteDisponible, 5);
   const refus = emails.filter((m) => /non abouti/.test(m.subject));
   assert.equal(refus.length, 1);
@@ -106,10 +107,10 @@ test('paiement refusé (retour Konnect en échec) : commande annulée, stock rem
   assert.equal(emails.filter((m) => /non abouti/.test(m.subject)).length, 1);
 });
 
-test('webhook Konnect « failed » : commande annulée et e-mail de refus', async () => {
+test('webhook dhmad « failed » : commande annulée et e-mail de refus', async () => {
   const id = await commanderEtLancerPaiement(1);
   const ref = lire(`orders/${id}`).paiement.reference;
-  paiementsKonnect.set(ref, { status: 'failed', amount: 3000, transactions: [{ status: 'failed' }] });
+  paiementsDhmad.set(ref, { status: 'failed', amount: 3000, transactions: [{ status: 'failed' }] });
   const avant = emails.length;
   const r = await appeler('GET', `/payments/webhook?payment_ref=${ref}`);
   assert.equal(r.body.statut, 'ANNULEE');
@@ -120,7 +121,7 @@ test('webhook Konnect « failed » : commande annulée et e-mail de refus', asyn
 test('paiement réussi : e-mail de confirmation + notification dans la cloche', async () => {
   const id = await commanderEtLancerPaiement(1);
   const ref = lire(`orders/${id}`).paiement.reference;
-  paiementsKonnect.set(ref, { status: 'completed', amount: 3000, transactions: [{ status: 'success' }] });
+  paiementsDhmad.set(ref, { status: 'completed', amount: 3000, transactions: [{ status: 'success' }] });
   const r = await appeler('GET', `/payments/webhook?payment_ref=${ref}`);
   assert.equal(r.body.statut, 'PAYEE');
   assert.match(emails.at(-1).subject, /Paiement confirmé/);

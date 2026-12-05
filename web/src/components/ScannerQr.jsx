@@ -25,6 +25,7 @@ export default function ScannerQr({ onCode, pause = false }) {
   useEffect(() => { enPause.current = pause }, [pause])
 
   useEffect(() => {
+     // oxlint-disable-next-line react/set-state-in-effect
     if (arret) { setEtat('arret'); return undefined }
     let annule = false
     let image = 0

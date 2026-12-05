@@ -1,4 +1,4 @@
-// Suivi des commandes et des paiements Konnect (dont les e-mails envoyés)
+// Suivi des commandes et des paiements  (dont les e-mails envoyés)
 import { useState } from 'react'
 import { api } from '../../services/api'
 import { useChargement, useTitre } from '../../hooks'
@@ -14,7 +14,7 @@ export default function Commandes() {
   const liste = (data || []).filter((c) => !statut || c.statut === statut)
   return (
     <>
-      <Entete titre="Commandes et paiements" sous="Toutes les commandes, leur paiement Konnect et l'e-mail envoyé." action={
+      <Entete titre="Commandes et paiements" sous="Toutes les commandes, leur paiement  et l'e-mail envoyé." action={
         <select className="et-select" value={statut} onChange={(e) => setStatut(e.target.value)} aria-label="Filtrer par statut">
           <option value="">Tous les statuts</option><option value="EN_ATTENTE_PAIEMENT">En attente</option><option value="PAYEE">Payées</option>
           <option value="PRETE">Prêtes</option><option value="RECUPEREE">Récupérées</option><option value="ANNULEE">Annulées</option>
