@@ -18,7 +18,7 @@ abstract class CampusApi {
   static final CampusApi instance = kUseMock ? ApiMock() : ApiHttp();
 
   Future<Utilisateur> connexion(String email, String motDePasse);
-  Future<Utilisateur> inscription({required String prenom, required String nom, required String email, required String motDePasse, String? etablissement});
+  Future<Utilisateur> inscription({required String prenom, required String nom, required String email, required String telephone, required String motDePasse, required String role, String? etablissement});
   Future<void> deconnexion();
   Future<Utilisateur?> sessionEnregistree();
   Future<Utilisateur> modifierProfil(Map<String, dynamic> data);
@@ -31,7 +31,7 @@ abstract class CampusApi {
   Future<List<String>> basculerFavori(String commerceId, bool ajouter);
 
   Future<Commande> creerCommande(String commerceId, Map<String, int> lignes);
-  // Renvoie le lien de paiement Konnect (en démo : « demo:<id> »)
+  // Renvoie le lien de paiement (en démo : « demo:<id> »)
   Future<String> initierPaiement(String commandeId);
   Future<Commande> simulerPaiement(String commandeId, bool reussi); // démo seulement
   Future<Commande> annulerCommande(String commandeId);

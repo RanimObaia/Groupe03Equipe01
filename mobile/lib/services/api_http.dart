@@ -87,10 +87,10 @@ class ApiHttp implements CampusApi {
   }
 
   @override
-  Future<Utilisateur> inscription({required String prenom, required String nom, required String email, required String motDePasse, String? etablissement}) async {
+  Future<Utilisateur> inscription({required String prenom, required String nom, required String email, required String telephone, required String motDePasse, required String role, String? etablissement}) async {
     await _req('POST', '/auth/register', auth: false, corps: {
-      'prenom': prenom, 'nom': nom, 'email': email.trim(), 'motDePasse': motDePasse, 'role': 'student',
-      if (etablissement != null && etablissement.isNotEmpty) 'etablissement': etablissement,
+      'prenom': prenom, 'nom': nom, 'email': email.trim(), 'telephone': telephone, 'motDePasse': motDePasse, 'role': role,
+      if (role == 'student' && etablissement != null && etablissement.isNotEmpty) 'etablissement': etablissement,
     });
     return connexion(email, motDePasse);
   }

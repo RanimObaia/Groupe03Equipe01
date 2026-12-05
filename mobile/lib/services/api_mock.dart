@@ -103,8 +103,8 @@ class ApiMock implements CampusApi {
   }
 
   @override
-  Future<Utilisateur> inscription({required String prenom, required String nom, required String email, required String motDePasse, String? etablissement}) async {
-    _moi = Utilisateur(id: 'u${++_seq}', email: email.trim().toLowerCase(), role: 'student', prenom: prenom, nom: nom, preferences: {'notifications': {'favoris': true, 'rappels': true, 'commandes': true}});
+  Future<Utilisateur> inscription({required String prenom, required String nom, required String email, required String telephone, required String motDePasse, required String role, String? etablissement}) async {
+    _moi = Utilisateur(id: 'u${++_seq}', email: email.trim().toLowerCase(), role: role, prenom: prenom, nom: nom, preferences: {'notifications': {'favoris': true, 'rappels': true, 'commandes': true}});
     _connecte = true;
     return _attendre(_moi);
   }

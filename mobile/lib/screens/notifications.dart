@@ -29,7 +29,7 @@ class _EcranNotificationsState extends State<EcranNotifications> {
   }
 
   void _charger() {
-    setState(() => _liste = context.read<Session>().api.notifications());
+   setState(() { _liste = context.read<Session>().api.notifications(); });
     context.read<Session>().rafraichirNotifications();
   }
 

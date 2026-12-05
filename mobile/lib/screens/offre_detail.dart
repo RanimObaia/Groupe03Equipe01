@@ -27,7 +27,7 @@ class _EcranOffreState extends State<EcranOffre> {
     super.initState();
     final api = context.read<Session>().api;
     _offre = api.offre(widget.id).then((o) {
-      if (o.commerce != null) setState(() => _avis = api.avisCommerce(o.commerce!.id));
+      if (o.commerce != null) setState(() { _avis = api.avisCommerce(o.commerce!.id); });
       return o;
     });
   }

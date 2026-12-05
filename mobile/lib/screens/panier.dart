@@ -94,7 +94,7 @@ class _EcranPanierState extends State<EcranPanier> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             FilledButton(onPressed: _envoi ? null : _commander, child: Text(_envoi ? 'Préparation du paiement…' : 'Commander et payer ${dt(s.total)}')),
             const SizedBox(height: 6),
-            Text('Paiement sécurisé par carte avec Konnect', style: TextStyle(color: Theme.of(context).hintColor, fontSize: 12)),
+            Text('Paiement en ligne sécurisé', style: TextStyle(color: Theme.of(context).hintColor, fontSize: 12)),
           ]),
         ),
       ),
@@ -129,12 +129,12 @@ class _EcranPaiementDemoState extends State<EcranPaiementDemo> {
   Widget build(BuildContext context) {
     final c = widget.commande;
     return Scaffold(
-      appBar: AppBar(title: const Text('Paiement Konnect')),
+     appBar: AppBar(title: const Text('Paiement en ligne')),
       body: ListView(padding: const EdgeInsets.all(20), children: [
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: C.blePale, borderRadius: BorderRadius.circular(12)),
-          child: const Text('Mode démo : paiement simulé. Avec le backend, cette étape se fait sur la page Konnect.', style: TextStyle(color: C.ble, fontWeight: FontWeight.w600)),
+          child: const Text('Mode démo : paiement simulé. Avec le backend, cette étape se fait sur la page de paiement en ligne.', style: TextStyle(color: C.ble, fontWeight: FontWeight.w600)),
         ),
         const SizedBox(height: 20),
         Text('Commande ${c.code} · ${c.commerce?.nom ?? ''}', style: TextStyle(color: Theme.of(context).hintColor)),
@@ -227,7 +227,7 @@ class _EcranAttentePaiementState extends State<EcranAttentePaiement> with Widget
             const SizedBox(height: 24),
             Text('Vérification du paiement', style: styleTitre(context, taille: 26)),
             const SizedBox(height: 8),
-            const Text('Termine le paiement sur la page Konnect, puis reviens ici : la confirmation arrive automatiquement.', textAlign: TextAlign.center),
+            const Text('Termine le paiement sur la page ouverte, puis reviens ici : la confirmation arrive automatiquement.', textAlign: TextAlign.center),
             if (_erreur.isNotEmpty) ...[const SizedBox(height: 16), MessageErreur(_erreur)],
             const SizedBox(height: 24),
             TextButton(onPressed: _abandonner, child: const Text('J\'ai annulé ou le paiement a échoué')),

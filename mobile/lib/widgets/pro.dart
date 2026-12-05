@@ -1,6 +1,8 @@
 // Éléments communs aux espaces commerçant et administrateur (chargement, cartes de chiffres, confirmation).
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../services/session.dart';
 import '../theme.dart';
 import 'communs.dart';
 
@@ -22,7 +24,7 @@ class _ChargeurState<T> extends State<Chargeur<T>> {
 
   Future<void> _recharger() async {
     final nouveau = widget.charger();
-    setState(() => _futur = nouveau);
+    setState(() { _futur = nouveau; });
     try {
       await nouveau;
     } catch (_) {/* l'erreur s'affiche dans le FutureBuilder */}
@@ -109,7 +111,13 @@ void messageRapide(BuildContext context, String texte, {bool erreur = false}) {
     ..showSnackBar(SnackBar(content: Text(texte), backgroundColor: erreur ? C.harissa : null));
 }
 
-// Barre du bas commune (commerçant et admin)
+String libelleRole(String r) => switch (r) {
+      'student' => 'Étudiant',
+      'merchant' => 'Commerçant',
+      'admin' => 'Administrateur',
+      _ => r,
+    };
+
 String libelleCategorie(String c) => switch (c) {
       'BOULANGERIE' => 'Boulangerie',
       'PATISSERIE' => 'Pâtisserie',
@@ -143,5 +151,122 @@ class PastilleEtat extends StatelessWidget {
       _ => (statut, C.sable, C.gris),
     };
     return Pastille(texte, fond: fond, couleur: couleur);
+  }
+}
+
+// Bandeau d'information en haut d'un écran (ex. commerce en attente de validation)
+class Bandeau extends StatelessWidget {
+  const Bandeau({super.key, required this.texte, this.icone = Icons.info_outline, this.fond = C.blePale, this.couleur = C.ble});
+  final String texte;
+  final IconData icone;
+  final Color fond;
+  final Color couleur;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        color: fond,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(children: [
+          Icon(icone, color: couleur, size: 20),
+          const SizedBox(width: 10),
+          Expanded(child: Text(texte, style: TextStyle(color: couleur, fontWeight: FontWeight.w600, fontSize: 13))),
+        ]),
+      );
+}
+
+// Bouton « compte » de la barre du haut : initiales ; ouvre une feuille avec
+// le nom, l'e-mail, le rôle, le thème et la déconnexion (avec confirmation).
+class BoutonCompte extends StatelessWidget {
+  const BoutonCompte({super.key, this.sousTitre});
+  final String? sousTitre; // ex. le nom du commerce
+
+  static String _initiales(String prenom, String nom, String email) {
+    final i = '${prenom.isNotEmpty ? prenom[0] : ''}${nom.isNotEmpty ? nom[0] : ''}'.toUpperCase();
+    return i.isNotEmpty ? i : (email.isNotEmpty ? email[0].toUpperCase() : '?');
+  }
+
+  Future<void> _ouvrir(BuildContext context) => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (feuille) {
+          final s = feuille.watch<Session>();
+          final u = s.utilisateur;
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  CircleAvatar(
+                    radius: 26,
+                    backgroundColor: C.pin,
+                    child: Text(_initiales(u?.prenom ?? '', u?.nom ?? '', u?.email ?? ''), style: const TextStyle(color: C.creme, fontWeight: FontWeight.w800)),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${u?.prenom ?? ''} ${u?.nom ?? ''}'.trim(), style: styleTitre(feuille, taille: 20)),
+                      Text(u?.email ?? '', style: TextStyle(color: Theme.of(feuille).hintColor)),
+                    ]),
+                  ),
+                  Pastille(libelleRole(u?.role ?? '')),
+                ]),
+                if (sousTitre != null && sousTitre!.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    Icon(Icons.storefront_outlined, size: 18, color: Theme.of(feuille).hintColor),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(sousTitre!)),
+                  ]),
+                ],
+                const SizedBox(height: 8),
+                const Divider(),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.contrast),
+                  title: const Text('Thème'),
+                  trailing: DropdownButton<ThemeMode>(
+                    value: s.theme,
+                    underline: const SizedBox(),
+                    items: const [
+                      DropdownMenuItem(value: ThemeMode.system, child: Text('Système')),
+                      DropdownMenuItem(value: ThemeMode.light, child: Text('Clair')),
+                      DropdownMenuItem(value: ThemeMode.dark, child: Text('Sombre')),
+                    ],
+                    onChanged: (m) => s.changerTheme(m ?? ThemeMode.system),
+                  ),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.logout, color: C.harissa),
+                  title: const Text('Se déconnecter', style: TextStyle(color: C.harissa, fontWeight: FontWeight.w600)),
+                  onTap: () async {
+                    final session = feuille.read<Session>();
+                    final ok = await confirmer(feuille, 'Se déconnecter ?', 'Tu devras saisir à nouveau ton e-mail et ton mot de passe.', action: 'Se déconnecter');
+                    if (!ok || !feuille.mounted) return;
+                    Navigator.pop(feuille);
+                    await session.deconnexion();
+                  },
+                ),
+              ]),
+            ),
+          );
+        },
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final u = context.watch<Session>().utilisateur;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: IconButton(
+        tooltip: 'Mon compte',
+        onPressed: () => _ouvrir(context),
+        icon: CircleAvatar(
+          radius: 16,
+          backgroundColor: C.pin,
+          child: Text(_initiales(u?.prenom ?? '', u?.nom ?? '', u?.email ?? ''), style: const TextStyle(color: C.creme, fontSize: 12, fontWeight: FontWeight.w800)),
+        ),
+      ),
+    );
   }
 }

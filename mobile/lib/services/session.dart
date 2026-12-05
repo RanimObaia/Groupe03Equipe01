@@ -31,8 +31,8 @@ class Session extends ChangeNotifier {
     rafraichirNotifications();
   }
 
-  Future<void> inscription({required String prenom, required String nom, required String email, required String mdp, String? etablissement}) async {
-    utilisateur = await api.inscription(prenom: prenom, nom: nom, email: email, motDePasse: mdp, etablissement: etablissement);
+  Future<void> inscription({required String prenom, required String nom, required String email, required String telephone, required String mdp, required String role, String? etablissement}) async {
+    utilisateur = await api.inscription(prenom: prenom, nom: nom, email: email, telephone: telephone, motDePasse: mdp, role: role, etablissement: etablissement);
     notifyListeners();
   }
 
