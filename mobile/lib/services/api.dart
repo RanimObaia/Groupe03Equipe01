@@ -42,6 +42,7 @@ abstract class CampusApi {
   Future<void> annulerDelegation(String commandeId);
   Future<void> donnerAvis(String commandeId, int note, String commentaire);
   Future<void> signaler(String commandeId, String motif, String message);
+  Future<List<Map<String, dynamic>>> mesSignalements();
 
   Future<(int, List<NotificationCs>)> notifications();
   Future<void> notificationLue(String id);

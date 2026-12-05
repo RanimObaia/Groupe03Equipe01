@@ -119,6 +119,8 @@ class ApiMock implements CampusApi {
   Future<Utilisateur> modifierProfil(Map<String, dynamic> data) async {
     _moi.prenom = data['prenom'] ?? _moi.prenom;
     _moi.nom = data['nom'] ?? _moi.nom;
+    _moi.telephone = data['telephone'] ?? _moi.telephone;
+    _moi.etablissement = data['etablissement'] ?? _moi.etablissement;
     if (data['preferences'] is Map) _moi.preferences = {..._moi.preferences, ...Map<String, dynamic>.from(data['preferences'])};
     return _attendre(_moi);
   }
@@ -266,8 +268,14 @@ class ApiMock implements CampusApi {
   @override
   Future<void> signaler(String commandeId, String motif, String message) async {
     if (message.trim().length < 10) _erreur('VALIDATION', 'Décris le problème (10 caractères au moins).');
+    _signalements.insert(0, {'codeCommande': commandeId, 'commerce': {'nom': ''}, 'date': DateTime.now().toUtc().toIso8601String(), 'message': message, 'statut': 'OUVERT'});
     await _attendre(null);
   }
+
+  final List<Map<String, dynamic>> _signalements = [];
+
+  @override
+  Future<List<Map<String, dynamic>>> mesSignalements() async => _attendre(List<Map<String, dynamic>>.of(_signalements));
 
   // ---------- Notifications, stats ----------
   @override

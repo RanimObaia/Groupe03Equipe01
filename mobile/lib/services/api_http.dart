@@ -171,6 +171,9 @@ class ApiHttp implements CampusApi {
   Future<void> signaler(String commandeId, String motif, String message) async =>
       _req('POST', '/reports', corps: {'commandeId': commandeId, 'motif': motif, 'message': message});
 
+  @override
+  Future<List<Map<String, dynamic>>> mesSignalements() async => _l(await _req('GET', '/reports/mine'));
+
   // ---------- Notifications, stats ----------
   @override
   Future<(int, List<NotificationCs>)> notifications() async {

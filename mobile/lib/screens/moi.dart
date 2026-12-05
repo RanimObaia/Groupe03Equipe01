@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -74,11 +75,60 @@ class EcranMoi extends StatefulWidget {
 
 class _EcranMoiState extends State<EcranMoi> {
   late Future<StatsEtudiant> _stats;
+  late Future<List<Map<String, dynamic>>> _signalements;
+  final _cleProfil = GlobalKey<FormState>();
+  late final TextEditingController _prenom;
+  late final TextEditingController _nom;
+  late final TextEditingController _tel;
+  late final TextEditingController _etab;
+  bool _enregistrement = false;
+
   @override
   void initState() {
     super.initState();
-    _stats = context.read<Session>().api.stats();
+    final s = context.read<Session>();
+    _stats = s.api.stats();
+    _signalements = s.api.mesSignalements();
+    final u = s.utilisateur!;
+    _prenom = TextEditingController(text: u.prenom);
+    _nom = TextEditingController(text: u.nom);
+    _tel = TextEditingController(text: u.telephone);
+    _etab = TextEditingController(text: u.etablissement);
   }
+
+  @override
+  void dispose() {
+    for (final c in [_prenom, _nom, _tel, _etab]) { c.dispose(); }
+    super.dispose();
+  }
+
+  // Mêmes champs et mêmes règles que la page Paramètres du web
+  Future<void> _enregistrerProfil() async {
+    if (!_cleProfil.currentState!.validate()) return;
+    final s = context.read<Session>();
+    setState(() { _enregistrement = true; });
+    try {
+      final maj = await s.api.modifierProfil({
+        'prenom': _prenom.text.trim(),
+        'nom': _nom.text.trim(),
+        if (_tel.text.trim().isNotEmpty) 'telephone': _tel.text.trim(),
+        'etablissement': _etab.text.trim(),
+      });
+      s.utilisateur!
+        ..prenom = maj.prenom
+        ..nom = maj.nom
+        ..telephone = maj.telephone
+        ..etablissement = maj.etablissement;
+      if (mounted) toast(context, 'Paramètres enregistrés.');
+    } catch (e) {
+      if (mounted) toast(context, '$e');
+    }
+    if (mounted) setState(() { _enregistrement = false; });
+  }
+
+  String? _requis(String? v) => (v == null || v.trim().isEmpty) ? 'Obligatoire' : null;
+
+  static const _statuts = {'OUVERT': 'En cours', 'TRAITE': 'Traité', 'REJETE': 'Non retenu'};
 
   Future<void> _preference(String cle, bool v) async {
     final s = context.read<Session>();
@@ -141,6 +191,35 @@ class _EcranMoiState extends State<EcranMoi> {
           },
         ),
         const SizedBox(height: 16),
+        Text('Profil', style: styleTitre(context, taille: 22)),
+        const SizedBox(height: 8),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Form(
+              key: _cleProfil,
+              child: Column(children: [
+                TextFormField(controller: _prenom, decoration: const InputDecoration(labelText: 'Prénom'), validator: _requis),
+                const SizedBox(height: 12),
+                TextFormField(controller: _nom, decoration: const InputDecoration(labelText: 'Nom'), validator: _requis),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _tel, keyboardType: TextInputType.number, maxLength: 8,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: const InputDecoration(labelText: 'Téléphone (8 chiffres)', counterText: ''),
+                  validator: (v) => (v == null || v.trim().isEmpty || RegExp(r'^\d{8}$').hasMatch(v.trim())) ? null : 'Le téléphone doit contenir 8 chiffres.',
+                ),
+                const SizedBox(height: 12),
+                TextFormField(controller: _etab, decoration: const InputDecoration(labelText: 'Établissement')),
+                const SizedBox(height: 12),
+                TextFormField(initialValue: u.email, readOnly: true, enabled: false, decoration: const InputDecoration(labelText: 'E-mail')),
+                const SizedBox(height: 16),
+                SizedBox(width: double.infinity, child: FilledButton(onPressed: _enregistrement ? null : _enregistrerProfil, child: Text(_enregistrement ? 'Enregistrement…' : 'Enregistrer'))),
+              ]),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
         Card(
           child: Column(children: [
             ListTile(
@@ -167,6 +246,29 @@ class _EcranMoiState extends State<EcranMoi> {
               ),
             ),
           ]),
+        ),
+        const SizedBox(height: 16),
+        Text('Mes signalements', style: styleTitre(context, taille: 22)),
+        const SizedBox(height: 8),
+        FutureBuilder<List<Map<String, dynamic>>>(
+          future: _signalements,
+          builder: (context, snap) {
+            if (snap.hasError) return MessageErreur('${snap.error}');
+            if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+            final l = snap.data!;
+            if (l.isEmpty) return Text('Aucun signalement. En cas de problème, ouvre la commande et choisis « Signaler un problème ».', style: TextStyle(color: Theme.of(context).hintColor));
+            return Card(
+              child: Column(children: [
+                for (final r in l)
+                  ListTile(
+                    title: Text('${r['codeCommande'] ?? 'Sans commande'}${(r['commerce'] is Map && (r['commerce']['nom'] ?? '') != '') ? ' · ${r['commerce']['nom']}' : ''}'),
+                    subtitle: Text('${dateHeure(DateTime.tryParse('${r['date']}'))} · ${r['message'] ?? ''}${r['reponse'] != null ? '\nRéponse : ${r['reponse']}' : ''}'),
+                    isThreeLine: r['reponse'] != null,
+                    trailing: Pastille(_statuts[r['statut']] ?? '${r['statut']}'),
+                  ),
+              ]),
+            );
+          },
         ),
         const SizedBox(height: 16),
         Text('Aide', style: styleTitre(context, taille: 22)),

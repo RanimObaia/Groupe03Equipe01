@@ -4,12 +4,14 @@ double? _double(dynamic v) => v == null ? null : (v as num).toDouble();
 int _int(dynamic v) => v == null ? 0 : (v as num).toInt();
 
 class Utilisateur {
-  Utilisateur({required this.id, required this.email, required this.role, this.prenom = '', this.nom = '', this.favoris = const [], this.preferences = const {}, this.ecoPoints = 0});
+  Utilisateur({required this.id, required this.email, required this.role, this.prenom = '', this.nom = '', this.favoris = const [], this.preferences = const {}, this.ecoPoints = 0, this.telephone = '', this.etablissement = ''});
   final String id;
   final String email;
   final String role;
   String prenom;
   String nom;
+  String telephone;
+  String etablissement;
   List<String> favoris;
   Map<String, dynamic> preferences;
   int ecoPoints;
@@ -20,6 +22,8 @@ class Utilisateur {
         role: j['role'] ?? 'student',
         prenom: j['prenom'] ?? '',
         nom: j['nom'] ?? '',
+        telephone: j['telephone'] ?? '',
+        etablissement: j['etablissement'] ?? '',
         favoris: List<String>.from(j['favoris'] ?? const []),
         preferences: Map<String, dynamic>.from(j['preferences'] ?? const {}),
         ecoPoints: _int(j['ecoPoints']),
