@@ -1,6 +1,6 @@
 // Annulation d'une commande non payée : stock remis en vente, paiement marqué
 // ECHOUE et e-mail « paiement non abouti » à l'étudiant (une seule fois).
-// Utilisé par : retour Konnect en échec (POST /orders/:id/cancel), webhook Konnect
+// Utilisé par : retour DHMAD en échec (POST /orders/:id/cancel), webhook DHMAD
 // en échec, et nettoyage automatique des commandes de plus de 30 minutes.
 const { db, FieldValue } = require("../config/firebase");
 const { STATUT_OFFRE, STATUT_COMMANDE, STATUT_PAIEMENT } = require("../config/constants");
@@ -50,7 +50,7 @@ async function annulerEtRemettreStock(orderRef, { seulementSiExpiree = false, ec
       dateAnnulation: FieldValue.serverTimestamp(),
       motifAnnulation: echecPaiement ? "PAIEMENT_REFUSE" : "PAIEMENT_EXPIRE",
     };
-    // On garde la référence Konnect (utile dans l'e-mail et pour le support)
+    // On garde la référence DHMAD (utile dans l'e-mail et pour le support)
     if (commande.paiement) maj.paiement = { ...commande.paiement, statut: STATUT_PAIEMENT.ECHOUE };
     else if (echecPaiement) maj.paiement = { statut: STATUT_PAIEMENT.ECHOUE };
     tx.set(orderRef, maj, { merge: true });
@@ -62,7 +62,7 @@ async function annulerEtRemettreStock(orderRef, { seulementSiExpiree = false, ec
 }
 
 // E-mail + notification « paiement non abouti ». Seulement si un paiement a été
-// lancé (l'étudiant est allé sur Konnect) et une seule fois par commande.
+// lancé (l'étudiant est allé sur DHMAD) et une seule fois par commande.
 async function prevenirEchec(orderRef, motif) {
   try {
     const commande = docToJson(await orderRef.get());

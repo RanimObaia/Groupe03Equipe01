@@ -8,7 +8,7 @@ import Icone from '../../components/Icone'
 
 export default function Aide() {
   const { langue, t } = usePreferences()
-  useTitre(t('foot.faq'), 'Questions fréquentes sur CampusSave : réservation, paiement Konnect, retrait avec QR code, remboursement, commerçants.')
+  useTitre(t('foot.faq'), 'Questions fréquentes sur CampusSave : réservation, paiement , retrait avec QR code, remboursement, commerçants.')
   const [q, setQ] = useState('')
   const liste = FAQ[langue] || FAQ.fr
   const groupes = GROUPES_FAQ[langue] || GROUPES_FAQ.fr

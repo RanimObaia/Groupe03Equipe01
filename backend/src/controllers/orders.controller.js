@@ -61,7 +61,7 @@ async function commerceIdObligatoire(uid) {
   return id;
 }
 
-// Commande non payée : on demande d'abord à Konnect si le paiement a abouti
+// Commande non payée : on demande d'abord à DHMAD si le paiement a abouti
 // (jamais d'annulation d'une commande déjà payée), puis on annule si elle a plus de 30 minutes.
 async function verifierPuisExpirer(ref, commande) {
   try {

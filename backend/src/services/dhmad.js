@@ -1,5 +1,4 @@
 // Passerelle DHMAD (sandbox) — API "Charges" : https://docs.dhmad.tn/api-reference/charges/create-charge.md
-// Même interface que konnect.js pour le reste du code :
 //   initierPaiement → { payUrl, paymentRef }
 //   lirePaiement    → { status, amount (millimes), transactions }
 // Montants : le projet travaille en millimes, DHMAD en dinars (120 = 120 TND).

@@ -16,7 +16,7 @@ export default function Statut() {
   const lignes = [
     ['Site web', 'ok', 'En ligne'],
     ['API CampusSave', api_.etat, api_.etat === 'ok' ? `Répond en ${api_.ms} ms` : api_.etat === 'ko' ? `Injoignable (${api_.erreur})` : 'Vérification…'],
-    ['Paiement Konnect', USE_MOCK ? 'warn' : api_.etat, USE_MOCK ? 'Mode démo : paiement simulé' : 'Vérifié à chaque paiement'],
+    ['Paiement en ligne', USE_MOCK ? 'warn' : api_.etat, USE_MOCK ? 'Mode démo : paiement simulé' : 'Vérifié à chaque paiement'],
   ]
   return (
     <div className="pub-page">

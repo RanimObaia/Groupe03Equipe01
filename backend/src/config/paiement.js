@@ -17,7 +17,7 @@ const STATUT_PAIEMENT = Object.freeze({
   ECHOUE: 'ECHOUE',
 });
 
-// Durée de validité du lien de paiement Konnect, en minutes
+// Durée de validité du lien de paiement DHMAD, en minutes
 const DUREE_LIEN_PAIEMENT_MINUTES = 15;
 
 module.exports = { STATUT_COMMANDE, STATUT_PAIEMENT, DUREE_LIEN_PAIEMENT_MINUTES };

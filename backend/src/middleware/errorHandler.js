@@ -28,7 +28,7 @@ function errorHandler(err, req, res, next) {
   }
 
   const status = err.status || 500;
-  // Erreur prévue, créée avec httpError() (même en 5xx, ex. Konnect indisponible) :
+  // Erreur prévue, créée avec httpError() (même en 5xx, ex. DHMAD indisponible) :
   // son code et son message sont faits pour l'utilisateur. Les autres restent cachées.
   const prevue = Boolean(err.status && err.code);
   if (status >= 500) console.error(err);

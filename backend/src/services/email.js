@@ -56,7 +56,7 @@ function contenuHtml(c) {
 }
 
 // E-mail de paiement refusé ou expiré (aucun montant débité, stock remis en vente).
-// motif : 'REFUSE' (paiement refusé ou abandonné sur Konnect) ou 'EXPIRE' (lien de 30 min dépassé).
+// motif : 'REFUSE' (paiement refusé ou abandonné sur DHMAD) ou 'EXPIRE' (lien de 30 min dépassé).
 function contenuEchecHtml(c, motif) {
   const raison = motif === 'EXPIRE'
     ? "Le délai de paiement de 30 minutes est dépassé : la réservation a été libérée."

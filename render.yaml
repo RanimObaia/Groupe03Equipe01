@@ -12,13 +12,12 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22
-      - key: PAIEMENT_MODE
-        value: konnect
-      - key: KONNECT_API_URL
-        value: https://api.preprod.konnect.network/api/v2
-      - key: KONNECT_API_KEY
+      - key: DHMAD_API_URL
+        value: https://sandbox.dhmad.tn/api/v1
+      # Clé sandbox DHMAD (developer.dhmad.tn > API Keys). Ajouter aussi <WEB_APP_URL>/paiement/retour
+      # dans les Redirect URLs du dashboard DHMAD.
+      - key: DHMAD_API_KEY
         sync: false
-      - key: KONNECT_WALLET_ID
         sync: false
       # Contenu complet du JSON de compte de service Firebase (Firebase > Paramètres > Comptes de service)
       - key: FIREBASE_SERVICE_ACCOUNT_JSON

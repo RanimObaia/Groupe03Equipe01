@@ -2,10 +2,8 @@ const { db, FieldValue } = require('../config/firebase');
 const { STATUT_COMMANDE, STATUT_PAIEMENT } = require('../config/paiement');
 const { httpError, docToJson } = require('../utils/http');
 const paiement = require('../services/paiement');
-const { passerelle, estSimulation } = require('../services/passerelle');
-
+const { passerelle } = require('../services/passerelle');
 // POST /api/payments/init  { commandeId }  (étudiant)
-// Demande un lien de paiement à Konnect pour une commande en attente et renvoie { payUrl }.
 async function initier(req, res) {
   const commande = await paiement.lireCommande(req.body.commandeId);
   if (commande.idEtudiant !== req.user.uid) throw httpError(404, 'COMMANDE_INTROUVABLE', 'Commande introuvable.');
@@ -47,8 +45,6 @@ async function initier(req, res) {
   res.json({ payUrl });
 }
 
-// GET /api/payments/webhook?payment_ref=...  (appelé par Konnect, sans connexion)
-// On ne croit pas l'appel lui-même : on redemande l'état du paiement à Konnect.
 async function webhook(req, res) {
   const ref = req.query.payment_ref;
   if (!ref) throw httpError(400, 'REFERENCE_MANQUANTE', 'payment_ref manquant.');
@@ -58,17 +54,6 @@ async function webhook(req, res) {
   res.json({ code: commande.code, statut: commande.statut });
 }
 
-// POST /api/payments/simulation  { commandeId, reussi }  (étudiant, PAIEMENT_MODE=simulation seulement)
-// Page de paiement de test : enregistre le résultat choisi, puis confirme la commande
-// exactement comme avec Konnect (vérification du paiement, QR code, email).
-async function simuler(req, res) {
-  if (!estSimulation()) throw httpError(404, 'INTROUVABLE', 'Le paiement de test est désactivé.');
-  const commande = await paiement.lireCommande(req.body.commandeId);
-  if (commande.idEtudiant !== req.user.uid) throw httpError(404, 'COMMANDE_INTROUVABLE', 'Commande introuvable.');
-  if (!commande.paiement?.reference) throw httpError(409, 'PAIEMENT_NON_INITIE', "Le paiement de cette commande n'a pas été lancé.");
-  if (commande.statut !== STATUT_COMMANDE.EN_ATTENTE_PAIEMENT) return res.json(commande);
-  await passerelle().enregistrerResultat(commande.paiement.reference, req.body.reussi === true);
-  res.json(await paiement.verifierPaiement(commande));
-}
 
-module.exports = { initier, webhook, simuler };
+
+module.exports = { initier, webhook };
