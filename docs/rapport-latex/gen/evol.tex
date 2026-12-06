@@ -1,0 +1,11 @@
+\begin{longtable}{@{}p{3cm}p{4.4cm}p{7.1cm}@{}}
+\toprule
+\rowcolor{pale}\textbf{Aspect} & \textbf{Version initiale} & \textbf{Version finale}\\
+\midrule\endhead
+Passerelle de paiement & Konnect & \textbf{DHMAD} (mode sandbox)\\
+Résultat du paiement & Notification par webhook de Konnect & Vérification de la charge auprès de DHMAD au retour de l'étudiant, puis à chaque consultation de la commande\\
+Application mobile & Paiement affiché dans une WebView & Paiement ouvert dans le navigateur du téléphone\\
+Tests en local & ngrok pour exposer le webhook & Supprimé : plus de webhook à exposer\\
+Diagrammes UML & Version du 23/11/2026 & Cas d'utilisation avec héritage Visiteur → Étudiant / Commerçant, acteur système DHMAD ; classes sans énumérations ni agrégation\\
+\bottomrule
+\end{longtable}

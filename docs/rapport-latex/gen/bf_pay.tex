@@ -1,0 +1,13 @@
+\begin{longtable}{@{}p{2cm}p{12.5cm}@{}}
+\toprule
+\rowcolor{pale}\textbf{Réf.} & \textbf{Description}\\
+\midrule\endhead
+BF-21 & Créer la commande à partir du panier, après vérification des prix et du stock par le serveur\\
+BF-22 & Réserver les quantités commandées pendant le paiement\\
+BF-23 & Demander à \textbf{DHMAD} de créer une charge pour le montant total et rediriger l'étudiant vers le lien de paiement DHMAD\\
+BF-24 & Au retour de l'étudiant sur la plateforme, \textbf{vérifier l'état de la charge auprès de DHMAD} avant de valider la commande\\
+BF-25 & En cas de succès : passer la commande à « Payée », générer le QR code et envoyer l'email de confirmation\\
+BF-26 & En cas d'échec ou d'abandon : annuler la commande et remettre les quantités en vente\\
+BF-27 & Enregistrer chaque paiement : montant, statut, \textbf{référence DHMAD}, date\\
+\bottomrule
+\end{longtable}

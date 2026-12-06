@@ -1,0 +1,99 @@
+\chapter{Installation et lancement}
+\section{Prérequis}
+Node.js 22, npm, Flutter (SDK 3.9 ou plus) pour le mobile, un projet Firebase (Authentication et Firestore) et une clé d'API DHMAD de test.
+
+\section{Backend}
+\begin{lstlisting}
+cd backend
+npm install
+# renseigner les variables d'environnement (.env) :
+#   DHMAD_API_URL=https://sandbox.dhmad.tn/api/v1
+#   DHMAD_API_KEY=...        FIREBASE_SERVICE_ACCOUNT_JSON=...
+#   CORS_ORIGINS=...         WEB_APP_URL=...   BACKEND_PUBLIC_URL=...
+#   MAIL_USER=...            MAIL_APP_PASSWORD=...
+npm run seed           # donnees de demonstration
+npm run create-admin   # creer un administrateur
+npm start              # demarrer l'API
+npm test               # 34 tests
+\end{lstlisting}
+
+\section{Web}
+\begin{lstlisting}
+cd web
+npm install
+npm run dev            # developpement
+npm run build          # production (dossier dist)
+npx playwright test    # tests de bout en bout
+\end{lstlisting}
+Avec \code{VITE\_USE\_MOCK=true}, l'application tourne en mode démonstration, sans serveur.
+
+\section{Mobile}
+\begin{lstlisting}
+cd mobile
+flutter pub get
+flutter run --dart-define=USE_MOCK=true                 # demonstration
+flutter run --dart-define=API_URL=https://... \
+            --dart-define=FIREBASE_API_KEY=... \
+            --dart-define=WEB_URL=https://...           # mode reel
+\end{lstlisting}
+
+\chapter{Routes de l'API}
+Toutes les routes sont préfixées par \code{/api}. « Rôle » indique qui peut appeler la route.
+\begin{longtable}{@{}p{1.6cm}p{4.9cm}p{2.3cm}p{5.5cm}@{}}
+\toprule\rowcolor{pale}\textbf{Méthode} & \textbf{Route} & \textbf{Rôle} & \textbf{Objet}\\\midrule\endhead
+GET & \code{/health} & public & état du serveur\\
+GET & \code{/offers} & connecté & liste filtrée et triée des offres\\
+POST & \code{/orders} & étudiant & créer une commande (stock réservé)\\
+GET & \code{/orders/mine} & étudiant & mes commandes\\
+GET & \code{/orders/:id} & propriétaire & détail d'une commande\\
+POST & \code{/orders/:id/cancel} & étudiant & annuler une commande\\
+GET & \code{/orders} & commerçant & commandes de mon commerce\\
+PATCH & \code{/orders/:id/ready} & commerçant & passer à « prête »\\
+POST & \code{/orders/validate-qr} & commerçant & valider un retrait par QR code\\
+POST & \code{/orders/:id/deleguer} & étudiant & déléguer le retrait à un ami\\
+DELETE & \code{/orders/:id/deleguer} & étudiant & annuler la délégation\\
+GET & \code{/orders/delegue/:token} & public & voir la commande déléguée\\
+POST & \code{/orders/:id/avis} & étudiant & noter le commerce (1 à 5)\\
+POST & \code{/payments/init} & étudiant & créer la charge DHMAD\\
+GET & \code{/payments/webhook} & public & vérifier un paiement (\code{payment\_ref})\\
+POST & \code{/reports} & étudiant & signaler un problème\\
+GET & \code{/reports/mine} & étudiant & mes signalements\\
+GET & \code{/stats/student} & étudiant & mon impact\\
+GET & \code{/stats/merchant} & commerçant & mes statistiques\\
+GET & \code{/stats/admin} & admin & indicateurs globaux\\
+GET & \code{/admin/shops} & admin & liste des commerces\\
+PATCH & \code{/admin/shops/:id/validate} & admin & valider ou refuser un commerce\\
+GET & \code{/admin/users} & admin & liste des utilisateurs\\
+PATCH & \code{/admin/users/:id} & admin & activer ou suspendre un compte\\
+GET & \code{/admin/offers} & admin & modération des offres\\
+PATCH & \code{/admin/offers/:id/retirer} & admin & retirer une offre\\
+GET & \code{/admin/reports} & admin & liste des signalements\\
+PATCH & \code{/admin/reports/:id} & admin & traiter ou rejeter\\
+GET & \code{/admin/orders} & admin & liste des commandes\\
+\bottomrule\end{longtable}
+Les routes \code{/auth}, \code{/users}, \code{/shops}, \code{/notifications} et \code{/contact} complètent cette liste (inscription, profil, commerce du commerçant, notifications, message de contact).
+
+\chapter{Diagrammes UML en grand format}
+\begin{figure}[p]\centering
+\includegraphics[angle=90,height=0.9\textheight]{img/diagramme_cas_utilisation_CampusSave.png}
+\caption{Diagramme de cas d'utilisation (grand format)}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[angle=90,height=0.9\textheight]{img/diagramme_classes_CampusSave.png}
+\caption{Diagramme de classes (grand format)}
+\end{figure}
+
+\chapter{Glossaire}
+\begin{description}[leftmargin=3.2cm,style=nextline]
+\item[API] interface par laquelle les applications communiquent avec le serveur.
+\item[Charge] demande de paiement créée chez DHMAD, identifiée par une référence.
+\item[D17] mode de paiement mobile proposé par DHMAD.
+\item[DHMAD] passerelle de paiement tunisienne utilisée par CampusSave.
+\item[Firestore] base de données documentaire de Firebase.
+\item[Idempotent] se dit d'une opération qui, répétée, produit le même résultat qu'une seule exécution.
+\item[Millime] millième de dinar ; unité de stockage des montants.
+\item[PWA] application web installable sur le téléphone.
+\item[Sandbox] environnement de test sans argent réel.
+\item[Séquestre] somme conservée par DHMAD pendant trois jours après le paiement.
+\item[Webhook] appel envoyé par un service externe pour signaler un événement.
+\end{description}

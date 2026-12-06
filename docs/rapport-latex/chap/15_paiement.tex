@@ -1,0 +1,105 @@
+\chapter{Module Paiement électronique : intégration de DHMAD}
+Ce chapitre est le cœur du module. Il explique comment un étudiant passe de son panier à une commande payée, et pourquoi le serveur est le seul juge du résultat.
+
+\section{Choix de la passerelle}
+Trois solutions ont été essayées successivement :
+\input{gen/evol}
+\captionof{table}{Évolution de la solution de paiement}
+Konnect a été abandonné parce que son environnement de test n'était pas disponible et que la vérification par SMS bloquait les essais. Stripe, utilisé en test, a servi d'étape intermédiaire pour valider la logique côté serveur. \textbf{DHMAD} a été retenu pour la version finale : il propose un \emph{sandbox} complet et trois modes de règlement, que l'étudiant choisit directement sur la page DHMAD : \textbf{portefeuille DHMAD}, \textbf{D17} et \textbf{virement bancaire}. Le montant payé est conservé en séquestre pendant trois jours ; DHMAD envoie lui-même un reçu par email.
+
+\begin{note}
+Les données de paiement ne transitent jamais par CampusSave. L'étudiant les saisit exclusivement sur la page hébergée par DHMAD. CampusSave ne connaît que la référence de la charge et son statut.
+\end{note}
+
+\section{Principe de fonctionnement}
+L'intégration repose sur l'API de charges de DHMAD (\code{POST /charges} pour créer, \code{GET /charges/:ref} pour relire). Le serveur CampusSave :
+\begin{enumerate}
+\item crée la commande et réserve le stock ;
+\item crée une charge chez DHMAD pour le montant exact de la commande ;
+\item renvoie à l'étudiant l'adresse de la page de paiement DHMAD ;
+\item \textbf{relit lui-même la charge} auprès de DHMAD lorsqu'il est informé, puis à chaque consultation de la commande ;
+\item si la charge est payée, passe la commande à « Payée », génère le QR code et envoie l'email ; si elle a échoué ou expiré, annule la commande et remet le stock.
+\end{enumerate}
+
+\section{Séquence complète}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\sansf\scriptsize,x=2.6cm,y=-0.62cm,
+life/.style={draw=vert,fill=pale,rounded corners=2pt,minimum width=2.0cm,minimum height=0.7cm,align=center},
+m/.style={-{Stealth},thick,color=cspin},r/.style={-{Stealth},thick,dashed,color=vert}]
+\node[life] (e) at (0,0) {Étudiant};
+\node[life] (w) at (1,0) {Web / mobile};
+\node[life,fill=cspin,text=white] (a) at (2,0) {API CampusSave};
+\node[life,fill=creme,draw=ble] (d) at (3,0) {DHMAD};
+\foreach \i in {e,w,a,d} \draw[color=vert!50,dashed] (\i) -- ++(0,19.4);
+\draw[m] (0,2) -- node[above,pos=.5]{valider le panier} (1,2);
+\draw[m] (1,3.3) -- node[above]{POST /orders} (2,3.3);
+\draw[r] (2,4.4) -- node[above]{commande + stock réservé} (1,4.4);
+\draw[m] (1,5.5) -- node[above]{POST /payments/init} (2,5.5);
+\draw[m] (2,6.6) -- node[above]{POST /charges} (3,6.6);
+\draw[r] (3,7.7) -- node[above]{payUrl + référence} (2,7.7);
+\draw[r] (2,8.8) -- node[above]{payUrl} (1,8.8);
+\draw[m] (1,9.9) -- node[above,sloped,xshift=-14pt]{redirection} (3,9.9);
+\draw[m] (0,11) -- node[above]{choix du mode, paiement} (3,11);
+\draw[m] (3,12.1) -- node[above]{webhook / retour} (2,12.1);
+\draw[m] (2,13.2) -- node[above]{GET /charges/ref} (3,13.2);
+\draw[r] (3,14.3) -- node[above]{status = paid} (2,14.3);
+\node[draw=vert,fill=white,font=\sansf\scriptsize,align=center] at (2,15.4) {transaction : montant vérifié,\\commande PAYEE, QR code};
+\draw[m] (2,16.6) -- node[above]{email de confirmation} (0,16.6);
+\draw[r] (2,17.7) -- node[above]{commande payée + QR} (1,17.7);
+\end{tikzpicture}
+\caption{Diagramme de séquence du paiement}\label{fig:seq}
+\end{figure}
+
+\section{Détail de l'implémentation}
+\subsection{Initialisation du paiement}
+La route \code{POST /payments/init} est réservée à l'étudiant propriétaire de la commande. Le serveur appelle \code{POST \{DHMAD\_API\_URL\}/charges} avec une clé secrète en \emph{Bearer}. La charge contient le titre, le montant \textbf{en dinars} (les millimes divisés par 1\,000), la devise \code{TND}, une référence marchande \code{campussave\_<identifiant de commande>}, l'adresse de redirection \code{\$\{WEB\_APP\_URL\}/paiement/retour?commande=<id>}, l'email de reçu et des métadonnées. Si l'initialisation est rappelée pour la même commande, le serveur renvoie la \emph{même} adresse de paiement au lieu de créer une seconde charge. Le lien de paiement a une durée de 15 minutes.
+
+\subsection{Vérification du résultat}
+La fonction \code{verifierPaiement} relit la charge chez DHMAD. L'état \code{paid} correspond à un succès ; \code{failed}, \code{expired}, \code{canceled}, \code{cancelled} et \code{rejected} correspondent à un échec ; tout autre état laisse la commande en attente. Elle est appelée dans deux situations indépendantes, ce qui rend le système robuste :
+\begin{itemize}
+\item par le \textbf{webhook} \code{GET /api/payments/webhook?payment\_ref=...}, route publique mais dont le contenu n'est jamais cru : la référence est revérifiée chez DHMAD ;
+\item à \textbf{chaque lecture de commande} (fonction \code{verifierPuisExpirer}) : si l'étudiant revient sur l'application ou si le webhook a été perdu, la commande se met à jour toute seule.
+\end{itemize}
+
+\subsection{Confirmation sûre et idempotente}
+Avant de confirmer, le serveur compare le montant de la charge à \code{montantTotal} de la commande (en millimes). La confirmation (\code{marquerPayee}) s'exécute dans une \textbf{transaction Firestore} : même si le webhook est appelé deux fois, la commande n'est confirmée qu'une fois, un seul email est envoyé et un seul QR code est généré. Le QR code est enregistré sous la forme \code{\{code, dateGeneration, estUtilise:false\}}.
+
+\subsection{Échec et expiration}
+Si le paiement échoue, ou si la commande reste impayée au-delà de \textbf{30 minutes}, la fonction \code{annulerEtRemettreStock} annule la commande, \textbf{remet le stock} dans une transaction, enregistre le motif (\code{PAIEMENT\_REFUSE} ou \code{PAIEMENT\_EXPIRE}) et informe l'étudiant par email et par notification. Le service de nettoyage rejoue cette vérification toutes les cinq minutes.
+
+\begin{lstlisting}[caption={Principe de la vérification côté serveur (pseudo-code)},label={lst:verif}]
+async function verifierPaiement(commande):
+    charge = await dhmad.lireCharge(commande.paiement.reference)
+    if charge.status == "paid":
+        if charge.montant != commande.montantTotal / 1000: refuser()
+        await marquerPayee(commande)       // transaction Firestore, idempotent
+    else if charge.status in ECHEC:         // failed, expired, canceled, rejected
+        await annulerEtRemettreStock(commande, "PAIEMENT_REFUSE")
+\end{lstlisting}
+
+\section{Étapes du paiement en images}
+Les captures suivantes montrent le parcours réel d'un étudiant, de son panier jusqu'au reçu DHMAD (environnement de test).
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{img/pay1.png}\caption{Étape 1 : le panier de l'étudiant}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{img/pay2.png}\caption{Étape 2 : redirection vers la page de paiement DHMAD}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{img/pay3.png}\caption{Étape 3 : choix du mode de paiement chez DHMAD (portefeuille, D17, virement)}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{img/pay4.png}\caption{Étape 4 : paiement réussi}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{img/pay5.png}\caption{Étape 5 : commande payée avec son code QR de retrait}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.8\textwidth]{img/pay6.png}\caption{Étape 6 : email de confirmation CampusSave}\end{figure}
+\begin{figure}[H]\centering\includegraphics[height=9cm]{img/pay7.png}\caption{Étape 7 : reçu envoyé par DHMAD}\end{figure}
+
+\section{Retrait par QR code}
+Une fois la commande payée, l'étudiant présente son QR code. Le commerçant le scanne avec la caméra (web : bibliothèque \code{jsQR} ; mobile : \code{mobile\_scanner}) ou saisit le code \code{CS-XXXXXX}. Le serveur vérifie que le code appartient bien à une commande de ce commerçant, qu'elle est payée et qu'elle n'a pas déjà été remise, puis la passe à « récupérée ».
+
+\section{Tests du module}
+Le fichier \code{paiement.test.js} contient neuf tests, exécutés sans réseau grâce à une fausse base Firebase (\emph{fake-firebase}) et à des réponses DHMAD simulées. Ils vérifient que :
+\begin{itemize}
+\item l'initialisation crée le lien DHMAD avec le bon montant et les bonnes adresses de retour ;
+\item un double clic sur « payer » renvoie le même lien et ne fait qu'\textbf{un seul appel} à DHMAD ;
+\item l'initialisation est refusée pour la commande d'un autre étudiant, sans jeton, sans identifiant de commande ou pour une commande déjà payée ;
+\item un webhook reçu pendant que le paiement est en cours ne change rien ;
+\item après un paiement réussi, la commande passe à « Payée », le QR code est généré et \textbf{un seul email} part même si le webhook est appelé deux fois ;
+\item un montant DHMAD différent de celui de la commande empêche la validation ;
+\item une référence manquante ou inconnue est rejetée ;
+\item un DHMAD non configuré renvoie une erreur claire (503).
+\end{itemize}
+Quatre autres scénarios (dans \code{fonctionnalites.test.js}) vérifient le refus de paiement (commande annulée, stock remis, un seul email de refus), le webhook \code{failed}, le paiement réussi avec email et notification, et l'expiration à 30 minutes par le nettoyage.

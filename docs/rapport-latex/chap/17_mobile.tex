@@ -1,0 +1,45 @@
+\chapter{Application mobile}
+\section{Pile technique}
+L'application mobile est écrite en \textbf{Flutter} (Dart, SDK 3.9 ou plus). Elle utilise les paquets \code{http}, \code{provider}, \code{shared\_preferences}, \code{qr\_flutter}, \code{flutter\_map} avec \code{latlong2}, \code{url\_launcher} et \code{mobile\_scanner}. La connexion passe par l'API REST de Firebase Authentication, ce qui évite de dépendre d'un fichier \code{google-services.json}. Les paramètres se passent par \code{dart-define} (\code{USE\_MOCK}, \code{API\_URL}, \code{FIREBASE\_API\_KEY}, \code{WEB\_URL}).
+
+\section{Architecture}
+\begin{itemize}
+\item \code{lib/services/api.dart} définit une classe abstraite \code{CampusApi} avec deux implémentations : \code{ApiMock} (mode démonstration) et \code{ApiHttp} (appels réels à l'API).
+\item Une classe \code{Session} (\code{ChangeNotifier}) gère l'utilisateur connecté, le panier (un seul commerce à la fois), les favoris, le thème et les notifications.
+\item Trois espaces selon le rôle : étudiant, commerçant, administrateur, avec une barre de navigation propre à chacun.
+\end{itemize}
+Le paiement s'ouvre dans le \textbf{navigateur} du téléphone ; au retour, l'application relit la commande pour afficher son nouveau statut.
+
+\section{Authentification}
+\begin{figure}[H]\centering
+\phone{auth1.png}{Connexion}\hspace{1cm}\phone{auth2.png}{Création de compte}
+\caption{Écrans d'authentification}
+\end{figure}
+
+\section{Espace étudiant}
+\begin{figure}[H]\centering
+\phone{etu1.png}{Offres}\phone{etu3.png}{Panier}\phone{etu4.png}{Carte}\phone{etu5.png}{Favoris}
+\caption{Espace étudiant : découverte et panier}
+\end{figure}
+\begin{figure}[H]\centering
+\phone{etu6.png}{Commandes}\phone{etu2.png}{Notifications}\phone{etu7.png}{Impact}\phone{etu8.png}{Profil et aide}
+\caption{Espace étudiant : suivi et profil}
+\end{figure}
+L'écran « Commandes » sépare les commandes à retirer (avec leur QR code) de l'historique. L'écran « Impact » affiche les repas sauvés, les kilos de CO\textsubscript{2} évités, les économies réalisées et le niveau atteint par l'étudiant.
+
+\section{Espace commerçant}
+\begin{figure}[H]\centering
+\phone{merch1.png}{Retrait (scan)}\phone{merch2.png}{Commandes}\phone{merch3.png}{Mes offres}\phone{merch4.png}{Tableau de bord}
+\caption{Espace commerçant}
+\end{figure}
+Le commerçant dispose d'onglets « À préparer », « Prêtes » et « Remises », des boutons « Marquer prête » et « Remettre », d'un scanner de QR code (ou saisie manuelle du code) et d'un tableau de bord du jour.
+
+\section{Espace administrateur}
+\begin{figure}[H]\centering
+\phone{adm1.png}{Commerces}\phone{adm2.png}{Utilisateurs}\phone{adm3.png}{Tableau de bord}
+\caption{Espace administrateur}
+\end{figure}
+L'administrateur valide ou refuse les commerces en attente, active ou suspend les comptes (les adresses email sont floutées sur cette capture) et suit les indicateurs globaux.
+\begin{note}
+Les notifications push ne sont pas encore activées sur mobile : le paquet \code{firebase\_messaging} n'est pas ajouté tant que le fichier de configuration Firebase n'est pas fourni. Les notifications s'affichent néanmoins dans l'application, lues depuis l'API.
+\end{note}

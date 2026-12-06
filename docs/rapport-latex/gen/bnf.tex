@@ -1,0 +1,22 @@
+\begin{longtable}{@{}p{1.8cm}p{2.6cm}p{10.1cm}@{}}
+\toprule
+\rowcolor{pale}\textbf{Réf.} & \textbf{Catégorie} & \textbf{Exigence}\\
+\midrule\endhead
+BNF-01 & Sécurité & Les données de paiement (portefeuille, D17, virement) sont saisies uniquement sur la page \textbf{DHMAD} ; CampusSave ne les voit ni ne les stocke jamais\\
+BNF-02 & Sécurité & Chaque requête à l'API porte le jeton Firebase de l'utilisateur ; le serveur vérifie le jeton et le rôle avant toute action\\
+BNF-03 & Sécurité & Le résultat d'un paiement n'est accepté qu'après vérification auprès de \textbf{DHMAD}, jamais sur la seule parole du navigateur\\
+BNF-04 & Sécurité & Les clés secrètes (\textbf{DHMAD}, Firebase, email) restent sur le serveur, hors du dépôt GitHub et hors des applications\\
+BNF-05 & Sécurité & Les échanges passent par HTTPS ; les mots de passe sont gérés par Firebase Authentication, jamais stockés en clair\\
+BNF-06 & Confidentialité & Seules les données nécessaires sont collectées ; un étudiant ne voit que ses propres commandes, un commerçant que celles de son commerce\\
+BNF-07 & Fiabilité & Une commande n'est jamais payée deux fois : \textbf{un même paiement vérifié deux fois ne change rien} la seconde fois\\
+BNF-08 & Fiabilité & Le stock reste juste : une quantité réservée puis non payée est remise en vente\\
+BNF-09 & Traçabilité & Chaque paiement est conservé avec sa \textbf{référence DHMAD}, son montant, son statut et sa date\\
+BNF-10 & Performance & Une page s'affiche en moins de 2 secondes sur une connexion 4G ; la recherche répond pendant la frappe\\
+BNF-11 & Disponibilité & La plateforme reste accessible aux heures de repas, quand les offres sont publiées\\
+BNF-12 & Ergonomie & Interface simple en français ; un paiement se fait en moins de 5 écrans, du panier à la confirmation\\
+BNF-13 & Ergonomie & Les erreurs sont expliquées en français clair (stock insuffisant, paiement refusé, champ manquant)\\
+BNF-14 & Compatibilité & Le Web s'adapte à l'ordinateur et au téléphone ; l'application mobile fonctionne sur Android\\
+BNF-15 & Cohérence & Le Web et le mobile passent par la même API et affichent toujours les mêmes données\\
+BNF-16 & Maintenabilité & Code versionné sur GitHub, une branche par fonctionnalité, relecture avant fusion, README d'installation\\
+\bottomrule
+\end{longtable}

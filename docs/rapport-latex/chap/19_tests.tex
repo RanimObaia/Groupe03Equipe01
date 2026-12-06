@@ -1,0 +1,31 @@
+\chapter{Tests, qualité et déploiement}
+\section{Tests du backend}
+Le backend contient \textbf{34 tests automatisés} exécutés avec le lanceur natif de Node.js (\code{npm test}, soit \code{node --test}). Une fausse base Firebase permet de les lancer sans réseau ni compte.
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lcl@{}}
+\toprule\rowcolor{pale}\textbf{Fichier} & \textbf{Tests} & \textbf{Objet}\\\midrule
+\code{paiement.test.js} & 9 & initialisation, webhook, montant, idempotence, erreurs\\
+\code{fonctionnalites.test.js} & 15 & paiement refusé et expiré, offres filtrées, favoris, récurrence, rappels, délégation, avis, signalements, modération, contact, statistiques\\
+\code{stats-admin.test.js} & 5 & indicateurs de l'administrateur\\
+\code{mot-de-passe.test.js} & 4 & règles du mot de passe\\
+\code{limiteur.test.js} & 1 & réponse 429 en français au-delà de la limite\\
+\midrule\textbf{Total} & \textbf{34} & \\
+\bottomrule\end{tabular}
+\caption{Tests du backend}
+\end{table}
+
+\section{Tests de bout en bout du web}
+\textbf{25 tests Playwright} vérifient les parcours réels dans un navigateur : accès et rôles (11), parcours métier (9) et thème et langue (5). On y trouve la commande complète (offre, panier, paiement réussi, QR code), le paiement refusé, la validation d'un retrait (code valide, déjà utilisé, inconnu), la création d'une offre, la suspension puis la réactivation d'un utilisateur, ou encore la redirection d'un étudiant qui tente d'ouvrir l'espace administrateur.
+
+\section{Mobile et qualité du code}
+L'application Flutter est vérifiée par \code{flutter analyze} et un test de widget (\code{flutter test}). Le code web est contrôlé par \code{oxlint}.
+
+\section{Déploiement}
+\begin{itemize}
+\item \textbf{API} : service web Render (offre gratuite), défini dans \code{render.yaml} (dossier \code{backend}, Node~22, contrôle de santé \code{/api/health}). Les variables d'environnement sont \code{DHMAD\_API\_URL}, \code{DHMAD\_API\_KEY}, \code{FIREBASE\_SERVICE\_ACCOUNT\_JSON}, \code{CORS\_ORIGINS}, \code{WEB\_APP\_URL}, \code{BACKEND\_PUBLIC\_URL}, \code{MAIL\_USER} et \code{MAIL\_APP\_PASSWORD}.
+\item \textbf{Web} : Netlify, défini dans \code{netlify.toml} (commande \code{npm run build}, dossier publié \code{dist}, redirection pour application monopage, mode démonstration activable).
+\item \textbf{Mobile} : APK Android compilé avec Flutter ; le lien de paiement et le lien de retrait ouvrent l'application quand elle est installée.
+\end{itemize}
+\begin{note}
+Le service gratuit de Render s'endort après une période d'inactivité : la première requête peut être lente. Il est conseillé de « réveiller » l'API avant une démonstration.
+\end{note}

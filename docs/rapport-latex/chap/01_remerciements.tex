@@ -1,0 +1,30 @@
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+Au terme de ce projet, nous tenons à exprimer notre sincère gratitude à nos encadrantes, \textbf{Mme Afef Slama} et \textbf{Mme Hanen Chamakhi}, pour leur disponibilité, leurs conseils éclairés et leur exigence bienveillante tout au long de la réalisation de CampusSave. Leurs remarques sur le cahier des charges, sur la modélisation et sur le module de paiement électronique nous ont permis d'avancer avec méthode et de livrer une plateforme cohérente.
+
+Nous remercions l'ensemble du corps enseignant de l'ESSECT pour la formation reçue, ainsi que les membres du jury qui nous font l'honneur d'évaluer ce travail.
+
+Nos remerciements vont aussi à l'équipe de \textbf{DHMAD}, dont l'environnement de test (\emph{sandbox}) nous a permis de mettre en place un paiement en ligne réaliste sans manipuler d'argent réel, ainsi qu'aux commerçants et aux étudiants qui ont accepté de tester la plateforme et de nous donner leur avis.
+
+Enfin, ce projet est avant tout un travail d'équipe : chacun de ses six membres y a apporté son énergie, son temps et ses compétences, dans un esprit d'entraide que nous avons beaucoup apprécié.
+
+\vspace{1cm}
+\begin{flushright}\emph{L'équipe CampusSave}\end{flushright}
+
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+Chaque jour, des commerces proches de l'ESSECT (restaurants, cafétérias, boulangeries, pâtisseries) jettent des produits encore parfaitement consommables, alors que de nombreux étudiants peinent à finir le mois. \textbf{CampusSave} met ces deux réalités en relation : le commerçant publie ses invendus à prix réduit, l'étudiant réserve et paie en ligne, puis retire sa commande en présentant un code QR.
+
+La solution comprend une application web (React), une application mobile (Flutter) et une API commune (Node.js, Express, Firebase). Trois espaces sont proposés : étudiant, commerçant et administrateur. Le paiement en ligne, objet du module « Paiement électronique », est délégué à la passerelle tunisienne \textbf{DHMAD} : l'étudiant règle chez DHMAD (portefeuille, D17 ou virement), et le serveur CampusSave vérifie lui-même le résultat auprès de DHMAD avant de confirmer la commande, de générer le code QR de retrait et d'envoyer l'email de confirmation.
+
+Ce rapport présente le contexte, l'analyse des besoins, la conception, la réalisation du backend, du module de paiement, du web et du mobile, la sécurité, les tests, le déploiement et la gestion de projet.
+
+\medskip
+\textbf{Mots-clés :} gaspillage alimentaire, paiement électronique, DHMAD, React, Flutter, Node.js, Firebase, code QR.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Every day, businesses near the ESSECT campus throw away perfectly edible food while many students struggle with their budget. \textbf{CampusSave} connects both sides: merchants publish their unsold items at a discount, students reserve and pay online, then collect their order by showing a QR code. The platform consists of a React web application, a Flutter mobile application and a shared Node.js, Express and Firebase API. Online payment is delegated to the Tunisian gateway \textbf{DHMAD}; the server independently verifies each payment with DHMAD before confirming the order, issuing the pick-up QR code and sending a confirmation email.
+
+\medskip
+\textbf{Keywords:} food waste, electronic payment, DHMAD, React, Flutter, Node.js, Firebase, QR code.

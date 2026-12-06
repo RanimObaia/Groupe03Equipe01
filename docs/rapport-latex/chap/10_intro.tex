@@ -1,0 +1,22 @@
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{Introduction générale}{}
+Le gaspillage alimentaire est un problème à la fois économique, social et environnemental. En fin de journée, une boulangerie, une pâtisserie ou une cafétéria se retrouve presque toujours avec des produits invendus qui ne pourront plus être proposés le lendemain. Dans le même temps, une grande partie des étudiants dispose d'un budget serré pour se nourrir. Entre les deux, il manque un outil simple pour que l'offre rencontre la demande avant qu'il ne soit trop tard.
+
+C'est le point de départ de \textbf{CampusSave}, une plateforme qui permet aux commerces situés autour de l'ESSECT de publier leurs invendus à prix réduit et aux étudiants de les réserver, de les payer en ligne et de les retirer sur place grâce à un code QR. Chaque repas sauvé évite le gaspillage d'environ 0,4~kg de nourriture et l'émission d'environ 2,5~kg de CO\textsubscript{2}, chiffres que l'application affiche à l'étudiant pour mesurer son impact.
+
+Notre projet s'inscrit dans le module \textbf{Paiement électronique}. Il ne s'agit donc pas seulement de construire un catalogue d'offres : le cœur du travail est de faire payer l'étudiant en ligne, de manière sûre, et de n'accepter la commande qu'une fois le paiement réellement confirmé. Nous avons retenu la passerelle tunisienne \textbf{DHMAD}, qui propose un environnement de test (\emph{sandbox}) complet.
+
+Ce rapport décrit l'ensemble de la démarche. Il est organisé en dix chapitres :
+\begin{itemize}
+\item le chapitre~1 présente le contexte, la solution et l'organisation de l'équipe ;
+\item le chapitre~2 détaille l'analyse des besoins (acteurs, besoins fonctionnels, règles de gestion, besoins non fonctionnels) ;
+\item le chapitre~3 expose la conception (architecture, diagramme de classes, modèle de données, maquettes) ;
+\item le chapitre~4 décrit le backend et son API ;
+\item le chapitre~5 est consacré au module de paiement électronique avec DHMAD ;
+\item les chapitres~6 et~7 présentent les applications web et mobile ;
+\item le chapitre~8 traite de la sécurité ;
+\item le chapitre~9 présente les tests, la qualité et le déploiement ;
+\item le chapitre~10 revient sur la gestion de projet et les difficultés rencontrées.
+\end{itemize}
+Nous terminons par une conclusion et des perspectives, puis des annexes (installation, liste des routes de l'API, écrans mobiles, diagrammes UML en grand format).

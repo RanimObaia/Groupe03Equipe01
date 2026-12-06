@@ -1,0 +1,54 @@
+\chapter{Réalisation du backend}
+\section{Pile technique}
+Le backend est une application \textbf{Node.js} utilisant \textbf{Express~5} et le SDK \textbf{firebase-admin}. Les dépendances de sécurité et d'exploitation comprennent \code{helmet} (en-têtes HTTP), \code{cors} (origines autorisées), \code{express-rate-limit} (limitation de débit), \code{express-validator} (validation des entrées), \code{morgan} (journalisation), \code{nodemailer} (emails) et \code{qrcode} (génération des QR codes). Les scripts \code{npm} fournis sont : \code{seed} (données de démonstration), \code{create-admin} (création d'un administrateur) et \code{email:test} (test d'envoi d'email).
+
+\section{Organisation du code}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule\rowcolor{pale}\textbf{Dossier} & \textbf{Rôle}\\\midrule
+\code{routes/} & déclaration des routes et de leurs validations\\
+\code{controllers/} & traitement des requêtes\\
+\code{middleware/} & authentification (\code{requireAuth}), contrôle de rôle (\code{requireRole}), limiteur de débit, gestion centralisée des erreurs\\
+\code{services/} & logique métier : \code{dhmad}, \code{passerelle}, \code{paiement}, \code{annulation}, \code{nettoyage}, \code{email}, \code{notifications}, \code{format}, \code{statsAdmin}\\
+\code{utils/} & constantes (rôles, statuts, catégories) et fonctions utilitaires\\
+\bottomrule\end{tabularx}
+\caption{Structure du backend}
+\end{table}
+
+\section{Authentification et rôles}
+L'inscription crée le compte dans Firebase Authentication et un document dans \code{users} avec le rôle choisi (étudiant ou commerçant). Les mots de passe doivent contenir au moins 8 caractères avec minuscule, majuscule, chiffre et caractère spécial. À chaque requête, le client envoie le jeton Firebase dans l'en-tête \code{Authorization}; le middleware \code{requireAuth} le vérifie, charge l'utilisateur et refuse les comptes suspendus, puis \code{requireRole} contrôle l'accès à la route. Le rôle administrateur n'est jamais attribuable par l'inscription.
+
+\section{Routes de l'API}
+Toutes les routes sont préfixées par \code{/api}. Le tableau~\ref{tab:routes} résume les groupes de routes ; la liste détaillée figure en annexe.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule\rowcolor{pale}\textbf{Préfixe} & \textbf{Rôle}\\\midrule
+\code{/health} & vérification de l'état du serveur\\
+\code{/auth} & inscription et profil de l'utilisateur connecté\\
+\code{/users}, \code{/shops} & profil, favoris, préférences ; commerce du commerçant\\
+\code{/offers} & liste filtrée, détail, création, modification, retrait, republication\\
+\code{/orders} & création, consultation, annulation, préparation, validation du QR, délégation, avis\\
+\code{/payments} & initialisation du paiement et webhook de confirmation\\
+\code{/stats} & statistiques étudiant, commerçant et administrateur\\
+\code{/notifications}, \code{/reports}, \code{/contact} & notifications, signalements, formulaire de contact\\
+\code{/admin} & commerces, utilisateurs, offres, signalements, commandes\\
+\bottomrule\end{tabularx}
+\caption{Groupes de routes}\label{tab:routes}
+\end{table}
+
+\section{Gestion des offres}
+La liste des offres accepte de nombreux filtres : recherche texte (\code{q}), catégorie, prix maximum, commerce, type de commerce, régime alimentaire, créneau (maintenant, midi, soir), position GPS avec distance maximale (calcul de la distance par la formule de Haversine, avec le campus de l'ESSECT comme point de départ par défaut) et tri (fin de retrait, distance, prix, note, remise). Le commerçant peut aussi créer des offres \textbf{récurrentes} : un service planifié les republie automatiquement. Lorsqu'une nouvelle offre est publiée, les étudiants qui ont mis ce commerce en favori reçoivent une notification « Nouvelle offre ».
+
+\section{Commandes}
+La création d'une commande (\code{POST /orders}) est réservée à l'étudiant. Elle accepte de 1 à 20 lignes, chacune de 1 à 50 unités. Le serveur \textbf{ignore tout prix envoyé par le client} : il relit les offres, recalcule le total, vérifie la disponibilité et \textbf{réserve le stock dans une transaction Firestore}, ce qui empêche deux étudiants d'acheter la dernière unité en même temps. Chaque commande reçoit un code lisible de la forme \code{CS-XXXXXX}. L'étudiant peut annuler sa commande (\code{POST /orders/:id/cancel}) ; le stock réservé est alors remis à disposition. Le commerçant marque la commande « prête » puis scanne le QR code (\code{POST /orders/validate-qr}) qui la passe à « récupérée ». Un QR code ne peut servir \textbf{qu'une seule fois}.
+
+L'étudiant peut aussi \textbf{déléguer le retrait à un ami} : un lien public à usage unique (\code{/retrait/:token}) affiche le QR code sans connexion. Après le retrait, il peut noter le commerce de 1 à 5.
+
+\section{Notifications}
+Chaque événement important crée une notification enregistrée dans Firestore et, si l'utilisateur dispose d'un jeton et n'a pas désactivé ce type, une notification push Firebase Cloud Messaging. Les types gérés sont : nouvelle offre d'un favori, rappel de retrait (30 minutes avant la fin du créneau), commande prête, commande remise, paiement réussi et paiement échoué.
+
+\section{Tâches planifiées}
+Toutes les cinq minutes, le serveur exécute un nettoyage : annulation des commandes impayées expirées (avec remise du stock), envoi des rappels de retrait et republication des offres récurrentes.
+
+\section{Statistiques}
+Les routes \code{/stats} calculent, à l'heure de Tunis, les indicateurs de chaque rôle : repas sauvés, économies et impact CO\textsubscript{2} pour l'étudiant ; chiffre d'affaires et commandes du jour pour le commerçant ; commerces validés, commandes payées et volume des ventes pour l'administrateur.

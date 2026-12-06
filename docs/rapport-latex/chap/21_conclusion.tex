@@ -1,0 +1,16 @@
+\chapter*{Conclusion générale et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+\markboth{Conclusion}{}
+CampusSave répond à un besoin concret : réduire le gaspillage alimentaire autour du campus tout en aidant les étudiants à manger à moindre coût. Nous avons livré une plateforme complète : une API sécurisée, une application web et une application mobile pour trois profils d'utilisateurs, et surtout un \textbf{paiement en ligne fiable} avec DHMAD, dans lequel le serveur reste le seul juge du résultat. Les tests automatisés (34 côté serveur, 25 côté web) protègent les parcours critiques.
+
+Ce projet nous a appris à concevoir un paiement en ligne de bout en bout, à raisonner sur la cohérence des données (transactions, idempotence), à travailler à six avec Git et à relier trois technologies (React, Flutter, Node.js) autour d'une même API.
+
+\textbf{Perspectives :}
+\begin{itemize}
+\item activer les \textbf{notifications push} sur mobile (ajout de \code{firebase\_messaging} et du fichier de configuration Firebase) ;
+\item terminer les traductions \textbf{arabe et anglaise} ;
+\item ajouter l'envoi de \textbf{photos} des produits par le commerçant via Firebase Storage ;
+\item passer DHMAD du mode test au mode \textbf{production} après accord du prestataire ;
+\item mettre à jour la documentation du dépôt et étendre les tests mobiles ;
+\item étendre la plateforme à d'autres campus et à d'autres types de commerces.
+\end{itemize}

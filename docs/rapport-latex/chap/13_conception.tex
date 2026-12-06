@@ -1,0 +1,112 @@
+\chapter{Conception}
+\section{Architecture générale}
+CampusSave suit une architecture à trois niveaux. Les deux clients (web et mobile) ne parlent \emph{jamais} directement à la base de données : ils appellent uniquement l'API. Les règles de sécurité Firestore interdisent tout accès direct (\code{allow read, write: if false}) ; seul le serveur, qui utilise le SDK d'administration Firebase, lit et écrit les données.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\sansf\small,node distance=1.2cm,
+box/.style={draw=vert,fill=pale,rounded corners=3pt,minimum width=3.1cm,minimum height=1.0cm,align=center,thick},
+ext/.style={draw=ble,fill=creme,rounded corners=3pt,minimum width=3.1cm,minimum height=1.0cm,align=center,thick},
+arr/.style={-{Stealth[length=2.5mm]},thick,color=cspin}]
+\node[box] (web) {Application web\\React 19 + Vite};
+\node[box,right=1.6cm of web] (mob) {Application mobile\\Flutter};
+\node[box,below=1.8cm of $(web)!0.5!(mob)$,minimum width=5cm,fill=cspin,text=white] (api) {API CampusSave\\Node.js / Express 5};
+\node[ext,below left=1.6cm and 0.2cm of api] (fb) {Firebase\\Auth + Firestore};
+\node[ext,below right=1.6cm and 0.2cm of api] (dh) {DHMAD\\passerelle de paiement};
+\node[ext,below=1.6cm of api,minimum width=2.6cm] (mail) {SMTP\\email de confirmation};
+\draw[arr] (web) -- node[left,font=\sansf\scriptsize]{HTTPS + jeton} (api);
+\draw[arr] (mob) -- node[right,font=\sansf\scriptsize]{HTTPS + jeton} (api);
+\draw[arr,<->] (api) -- (fb);
+\draw[arr,<->] (api) -- node[right,font=\sansf\scriptsize]{charges} (dh);
+\draw[arr] (api) -- (mail);
+\end{tikzpicture}
+\caption{Architecture de la plateforme}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\sansf\small,
+l/.style={draw=vert,fill=pale,minimum width=3.4cm,minimum height=0.75cm,align=center},
+arr/.style={-{Stealth},thick,color=cspin}]
+\node[l,fill=cspin,text=white] (r) {Routes (\code{/api/...})};
+\node[l,below=0.35cm of r] (m) {Middleware\\\scriptsize auth, rôles, limiteur, erreurs};
+\node[l,below=0.35cm of m] (c) {Contrôleurs};
+\node[l,below=0.35cm of c] (s) {Services\\\scriptsize paiement, DHMAD, email, notifications\ldots};
+\node[l,below=0.35cm of s,fill=creme,draw=ble] (d) {Firestore (SDK admin)};
+\foreach \a/\b in {r/m,m/c,c/s,s/d} \draw[arr] (\a) -- (\b);
+\end{tikzpicture}
+\caption{Découpage en couches du backend}
+\end{figure}
+
+\section{Diagramme de classes}
+Le diagramme de classes (figure~\ref{fig:dc}) regroupe les entités métier : utilisateurs (avec leurs spécialisations étudiant, commerçant et administrateur), commerces, offres, commandes et lignes de commande, paiements, notifications, avis et signalements.
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{img/diagramme_classes_CampusSave.png}
+\caption{Diagramme de classes de CampusSave}\label{fig:dc}
+\end{figure}
+
+\section{Modèle de données}
+La base est de type documentaire (Firestore). Les montants sont stockés en \textbf{millimes} (entiers) pour éviter toute erreur d'arrondi : 1\,000 millimes valent 1 dinar. Le serveur convertit en dinars uniquement lors de l'appel à DHMAD.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule\rowcolor{pale}\textbf{Collection} & \textbf{Contenu principal}\\\midrule
+\code{users} & identité, rôle (\code{student}, \code{merchant}, \code{admin}), téléphone, établissement, régimes préférés, favoris, jeton de notification, compte actif ou suspendu\\
+\code{shops} & commerce d'un commerçant : nom, type (restaurant, cafétéria, boulangerie, pâtisserie), adresse, horaires, coordonnées GPS, validation (\code{EN\_ATTENTE}, \code{VALIDE}, \code{REFUSE})\\
+\code{offers} & produit, catégorie, prix initial et réduit, quantité, créneau de retrait, régimes, statut, récurrence\\
+\code{orders} & lignes (copie du prix au moment de l'achat), montant total, statut, référence de paiement, QR code, délégation du retrait\\
+\code{notifications} & message visible dans l'application, type, état lu ou non lu\\
+\code{avis}, \code{signalements} & note de 1 à 5 d'un commerce ; signalement d'un problème (motif, statut)\\
+\bottomrule\end{tabularx}
+\caption{Collections Firestore}
+\end{table}
+
+\subsection{Statuts et énumérations}
+\begin{itemize}
+\item \textbf{Catégories d'offres :} boulangerie, plats, pâtisserie, boissons.
+\item \textbf{Statut d'une offre :} \code{ACTIVE}, \code{EPUISEE}, \code{EXPIREE} (calculé à partir de l'heure de fin), \code{RETIREE} (par l'administrateur).
+\item \textbf{Statut d'une commande :} \code{EN\_ATTENTE\_PAIEMENT}, \code{PAYEE}, \code{PRETE}, \code{RECUPEREE}, \code{ANNULEE}.
+\item \textbf{Statut d'un paiement :} \code{INITIE}, \code{REUSSI}, \code{ECHOUE}.
+\item \textbf{Régimes :} végétarien, vegan, sans gluten, sans lactose, fait maison.
+\item \textbf{Motifs de signalement :} qualité, quantité, commerce fermé, paiement, autre.
+\end{itemize}
+
+\section{Cycle de vie d'une commande}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\sansf\small,
+st/.style={draw=vert,fill=pale,rounded corners=6pt,minimum width=2.8cm,minimum height=0.9cm,align=center,thick},
+bad/.style={draw=harissa,fill=harissa!10,rounded corners=6pt,minimum width=2.8cm,minimum height=0.9cm,align=center,thick},
+arr/.style={-{Stealth},thick,color=cspin},lab/.style={font=\sansf\scriptsize,midway,fill=white,inner sep=1pt}]
+\node[st] (a) {En attente\\de paiement};
+\node[st,right=1.5cm of a] (b) {Payée};
+\node[st,right=1.5cm of b] (c) {Prête};
+\node[st,right=1.5cm of c,fill=vert,text=white] (d) {Récupérée};
+\node[bad,below=1.5cm of $(a)!0.5!(b)$] (x) {Annulée\\\scriptsize stock remis};
+\draw[arr] (a) -- node[lab]{DHMAD : paid} (b);
+\draw[arr] (b) -- node[lab]{commerçant} (c);
+\draw[arr] (c) -- node[lab]{scan QR} (d);
+\draw[arr,color=harissa] (a) -- node[lab,xshift=-8pt]{échec, 30 min} (x);
+\draw[arr,color=harissa] (b) -- node[lab,xshift=8pt]{annulation} (x);
+\end{tikzpicture}
+\caption{Statuts d'une commande et transitions}
+\end{figure}
+
+\section{Maquettes}
+Les maquettes ont été réalisées avant le développement pour valider les parcours avec l'enseignante. Elles reprennent la charte graphique de la plateforme : vert profond, vert feuille, crème, avec le logo « assiette sous cloche ».
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{img/Maquette_CampusSave_Web_Etudiant_1_Accueil.jpg}
+\caption{Maquette : page d'accueil de l'espace étudiant}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{img/Maquette_CampusSave_Web_Etudiant_3_Panier.jpg}
+\caption{Maquette : panier de l'étudiant}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{img/Maquette_CampusSave_Web_Etudiant_4_Commande_QR_code.jpg}
+\caption{Maquette : commande payée avec son code QR}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{img/Maquette_CampusSave_Web_Commercant.jpg}
+\caption{Maquette : tableau de bord du commerçant}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{img/Maquette_CampusSave_Web_Admin.jpg}
+\caption{Maquette : espace administrateur}
+\end{figure}

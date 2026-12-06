@@ -1,0 +1,23 @@
+\chapter{Sécurité}
+La sécurité a été traitée dès la conception, en particulier pour le paiement.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule\rowcolor{pale}\textbf{Risque} & \textbf{Mesure}\\\midrule
+Fuite de données de paiement & Saisie uniquement sur la page DHMAD ; CampusSave ne stocke que la référence et le statut\\
+Faux retour de paiement & Le navigateur n'est jamais cru : le serveur relit la charge chez DHMAD et compare le montant\\
+Paiement confirmé deux fois & Transaction Firestore idempotente : un seul QR code, un seul email\\
+Prix falsifié par le client & Le serveur recalcule les prix à partir des offres\\
+Survente du stock & Réservation du stock dans une transaction\\
+Accès non autorisé & Jeton Firebase vérifié à chaque requête, contrôle du rôle, comptes suspendus refusés\\
+Élévation de privilèges & Rôle administrateur impossible à l'inscription (script \code{create-admin})\\
+Accès direct à la base & Règles Firestore \code{if false} : tout passe par l'API\\
+Force brute et abus & Limitation de débit : 300 requêtes par 15 minutes par adresse IP, et 20 par heure sur les routes sensibles (\code{/auth}, \code{/contact})\\
+Données invalides & Validation de toutes les entrées avec \code{express-validator}\\
+En-têtes et origines & \code{helmet} et liste blanche d'origines \code{CORS}\\
+Mots de passe faibles & Au moins 8 caractères avec minuscule, majuscule, chiffre et caractère spécial, vérifiés côté client et serveur\\
+Secrets exposés & Clés DHMAD, compte de service Firebase et mot de passe d'application email lus dans des variables d'environnement, jamais dans le code\\
+QR code rejoué & Code à usage unique, invalidé au premier scan\\
+Fuite d'information à un ami & Lien de délégation secret, annulable, qui n'affiche que le nécessaire au retrait\\
+\bottomrule\end{tabularx}
+\caption{Risques et mesures}
+\end{table}

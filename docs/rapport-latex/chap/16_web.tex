@@ -1,0 +1,35 @@
+\chapter{Application web}
+\section{Pile technique}
+L'application web est une application monopage \textbf{React~19} construite avec \textbf{Vite~8}. La navigation utilise \code{react-router-dom~7}, l'authentification \code{firebase~13} (jeton envoyé à l'API), les cartes \code{leaflet}, le scan de QR codes \code{jsQR}, l'affichage de QR codes \code{qrcode.react}. Les polices sont Figtree (interface) et Newsreader (titres). Le code est contrôlé par \code{oxlint} et testé de bout en bout avec Playwright.
+
+\section{Organisation des écrans}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule\rowcolor{pale}\textbf{Zone} & \textbf{Pages}\\\midrule
+Publique & accueil, aide, pages légales, contact, à propos, partenaires, statut du service, application mobile, retrait par lien d'ami (\code{/retrait/:token}), page 404, connexion, inscription\\
+Étudiant & offres, détail d'une offre, panier, retour de paiement, commandes et détail, tableau de bord (impact), favoris, notifications, paramètres\\
+Commerçant (\code{/commercant}) & tableau de bord, offres (liste, création, modification), commandes, statistiques, retrait (scan), commerce, profil\\
+Administrateur (\code{/admin}) & tableau de bord, commerces, utilisateurs, signalements, offres (modération), commandes\\
+\bottomrule\end{tabularx}
+\caption{Pages de l'application web}
+\end{table}
+Les routes sont protégées : un étudiant ne peut pas ouvrir l'espace commerçant ni l'espace administrateur, et un utilisateur non connecté est renvoyé vers la connexion.
+
+\section{Fonctionnalités notables}
+\begin{itemize}
+\item \textbf{Parcours d'achat} : offre, panier, paiement DHMAD puis page de retour (\code{/paiement/retour}) qui affiche l'état réel de la commande.
+\item \textbf{Favoris} et alertes lorsqu'un commerce favori publie une offre.
+\item \textbf{Avis} sous forme d'étoiles après un retrait, et \textbf{signalements} d'un problème.
+\item \textbf{Thème clair et sombre}, conservé au rechargement.
+\item \textbf{Application installable (PWA)} : manifeste et \emph{service worker} qui met en cache les fichiers statiques et les pages, mais \emph{jamais} les appels à l'API.
+\item \textbf{Mode démonstration} : avec \code{VITE\_USE\_MOCK=true}, l'application fonctionne avec des données simulées, ce qui permet de la présenter sans serveur.
+\item \textbf{Textes} prêts pour trois langues (français, arabe, anglais) ; seul le français est activé tant que les autres traductions sont incomplètes.
+\item Bannière de cookies, pages légales, \code{sitemap} et \code{robots}.
+\end{itemize}
+
+\section{Aperçu des écrans}
+Les écrans ci-dessous sont les maquettes validées (chapitre~3), dont l'application reprend fidèlement la mise en page. Les captures de l'application mobile figurent au chapitre suivant et en annexe.
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{img/Maquette_CampusSave_Web_Etudiant_1_Accueil.jpg}
+\caption{Liste des offres (espace étudiant)}
+\end{figure}

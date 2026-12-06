@@ -1,0 +1,21 @@
+\chapter{Gestion de projet et difficultés rencontrées}
+\section{Organisation}
+Le travail a été découpé par modules, avec un responsable par module (tableau~\ref{tab:roles}). Les branches Git, les \emph{pull requests} relues par un pair et la revue automatique ont permis de garder une base de code saine malgré six contributeurs. Les livrables intermédiaires (cahier des charges, diagrammes, maquettes) ont été rendus aux dates prévues.
+
+\section{Difficultés et solutions}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}X@{}}
+\toprule\rowcolor{pale}\textbf{Difficulté} & \textbf{Solution}\\\midrule
+Konnect : pas d'environnement de test, vérification par SMS bloquante & Passage par Stripe en test pour valider la logique, puis choix de DHMAD\\
+Résultat de paiement perdu si le webhook n'arrive pas & Revérification du paiement à chaque lecture de commande\\
+Risque de double confirmation & Transaction idempotente, un seul email\\
+Deux étudiants pour la dernière unité & Réservation du stock dans une transaction\\
+Paiement mobile & Ouverture dans le navigateur, retour par lien vers l'application\\
+Plusieurs développeurs sur le même code & Branches, pull requests et revue\\
+Serveur gratuit qui s'endort & Contrôle de santé et réveil avant démonstration\\
+\bottomrule\end{tabularx}
+\caption{Difficultés rencontrées}
+\end{table}
+
+\section{Points d'amélioration identifiés}
+La documentation \code{README} du dépôt mentionne encore d'anciens choix (Stripe, Konnect) et doit être mise à jour ; les captures du web de l'ancien rapport proviennent d'une version précédente de l'interface ; les traductions arabe et anglaise ne sont pas terminées.

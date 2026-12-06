@@ -1,0 +1,38 @@
+\chapter{Analyse des besoins}
+\section{Acteurs}
+\begin{itemize}
+\item \textbf{Visiteur} : découvre la plateforme, consulte l'aide, les pages légales et la page de contact, puis s'inscrit.
+\item \textbf{Étudiant} : consulte et filtre les offres, gère son panier, paie en ligne, suit ses commandes, retire avec un QR code, note les commerces, signale un problème et suit son impact.
+\item \textbf{Commerçant} : enregistre son commerce, publie et gère ses offres, prépare les commandes, scanne les QR codes de retrait et consulte ses statistiques.
+\item \textbf{Administrateur} : valide les commerces, gère les comptes, modère les offres et traite les signalements. Ce rôle ne peut pas être obtenu par l'inscription : il est créé par un script côté serveur.
+\item \textbf{DHMAD} (système externe) : passerelle de paiement qui héberge la page où l'étudiant règle sa commande et qui confirme le résultat au serveur.
+\end{itemize}
+
+\section{Diagramme de cas d'utilisation}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{img/diagramme_cas_utilisation_CampusSave.png}
+\caption{Diagramme de cas d'utilisation de CampusSave}\label{fig:dcu}
+\end{figure}
+
+\section{Besoins fonctionnels}
+Les besoins fonctionnels (BF) sont regroupés par domaine. Chacun porte un identifiant repris dans les tests et dans le cahier des charges.
+\subsection{Fonctions communes}
+\input{gen/bf_commun}
+\subsection{Espace étudiant}
+\input{gen/bf_etu}
+\subsection{Espace commerçant}
+\input{gen/bf_com}
+\subsection{Commande et paiement en ligne}
+\input{gen/bf_pay}
+\subsection{Espace administrateur}
+\input{gen/bf_adm}
+
+\section{Règles de gestion}
+\input{gen/rg}
+
+\section{Cycle de vie d'une commande}
+Une commande passe par cinq statuts :
+\input{gen/statuts}
+
+\section{Besoins non fonctionnels}
+\input{gen/bnf}

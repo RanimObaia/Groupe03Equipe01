@@ -1,0 +1,53 @@
+\chapter{Contexte et cadrage du projet}
+\section{Problématique}
+Les commerces de proximité (restaurants, cafétérias, boulangeries, pâtisseries) produisent chaque jour davantage que ce qu'ils vendent. Les invendus du soir ne se conservent pas ou ne peuvent plus être proposés à la vente le lendemain, et sont jetés. Les étudiants, de leur côté, cherchent des repas abordables. Aucun canal simple ne permet aujourd'hui de relier ces deux besoins en temps réel : le commerçant n'a ni le temps ni l'outil pour communiquer ses invendus, et l'étudiant ignore qu'ils existent.
+
+\section{Solution proposée}
+CampusSave est une plateforme qui met en relation commerçants et étudiants autour des invendus :
+\begin{enumerate}
+\item le \textbf{commerçant} enregistre son commerce, puis publie des offres (produit, prix initial, prix réduit, quantité, créneau de retrait) ;
+\item l'\textbf{étudiant} parcourt les offres, filtre par catégorie, régime alimentaire, distance ou créneau, remplit son panier et \textbf{paie en ligne} ;
+\item une fois le paiement confirmé, l'étudiant reçoit un \textbf{code QR} (et un email de confirmation). Au moment du retrait, le commerçant scanne le code, ce qui valide la remise de la commande ;
+\item l'\textbf{administrateur} valide les commerces, modère les offres et traite les signalements.
+\end{enumerate}
+
+\begin{cle}
+\textbf{Principe central :} une commande n'est confirmée que lorsque le serveur CampusSave a lui-même vérifié le paiement auprès de DHMAD. Le navigateur ou l'application mobile ne sont jamais crus sur parole.
+\end{cle}
+
+\section{Périmètre du projet}
+La plateforme couvre trois espaces utilisateurs (étudiant, commerçant, administrateur) sur deux supports (web et mobile) et une API commune. Sont inclus : l'inscription et la connexion, la gestion des commerces et des offres, le panier et les commandes, le paiement en ligne, le retrait par QR code, les notifications, les favoris, les avis, les signalements, les statistiques et la modération. Sont hors périmètre : le paiement en espèces à la remise, la livraison à domicile et l'utilisation d'argent réel (le paiement fonctionne en mode test).
+
+\section{Choix technologiques}
+\input{gen/tech}
+\captionof{table}{Technologies utilisées}
+
+\section{Organisation de l'équipe}
+L'équipe compte six étudiants. Les rôles ont été répartis de façon à ce que chacun possède un module clairement identifié.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule\rowcolor{pale}\textbf{Membre} & \textbf{Rôle}\\\midrule
+Ranim Oubaia & Coordinatrice du projet · Backend (authentification, commerces, offres, statistiques, données de démonstration)\\
+Eya Oueslati & Web · Espace étudiant · Paiement en ligne et email de confirmation · Cahier des charges\\
+Ahmed Hassiaoui & Backend · Commandes, paiement DHMAD, QR code de retrait, notifications push\\
+Ines Ben Ahmed Hachana & Web · Espace commerçant et administrateur · Diagrammes UML\\
+Azer Khazri & Mobile · Application Flutter\\
+Hamza Trabelsi & Web · Page « Mon profil » de l'espace commerçant\\
+\bottomrule\end{tabularx}
+\caption{Répartition des rôles}\label{tab:roles}
+\end{table}
+
+\section{Méthode de travail}
+Le code est hébergé sur GitHub (organisation \emph{Groupe03Equipe01}). Le dépôt compte plus d'une centaine de commits. Chaque fonctionnalité est développée sur une \textbf{branche dédiée}, proposée à la fusion par \emph{pull request}, relue par un autre membre de l'équipe (avec l'aide de la revue automatique de GitHub Copilot) puis fusionnée dans la branche principale. Cette discipline évite les conflits et garde un historique lisible. Les échanges quotidiens se font par messagerie ; les points d'avancement par appel.
+
+\section{Calendrier et livrables}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule\rowcolor{pale}\textbf{Date} & \textbf{Livrable} & \textbf{État}\\\midrule
+23/11/2026 & Cahier des charges, diagramme de classes, diagramme de cas d'utilisation & Livré\\
+30/11/2026 & Maquette de la plateforme & Livré\\
+07/12/2026 & Plateforme complète avec paiement en ligne & En finalisation\\
+Jour du DS & Rapport papier et paiement en direct (email de confirmation envoyé à l'enseignante) & À venir\\
+\bottomrule\end{tabularx}
+\caption{Livrables du projet}
+\end{table}
