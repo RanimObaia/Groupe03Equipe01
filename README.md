@@ -1,5 +1,19 @@
 # CampusSave
 
+Plateforme anti-gaspillage alimentaire pour les étudiants de l'ESSECT : les commerçants publient leurs invendus à prix réduit, les étudiants réservent, paient en ligne et retirent avec un QR code. Web (React), mobile (Flutter), API (Node.js, Express, Firebase).
+
+> **Paiement en ligne : DHMAD.** La version finale utilise la passerelle DHMAD (mode test). Les mentions de Stripe et de Konnect plus bas décrivent les étapes intermédiaires du projet.
+
+## Rapports
+- Rapport de projet complet (LaTeX, 52 pages) : [docs/rapport-latex/CampusSave_Rapport_de_projet.pdf](docs/rapport-latex/CampusSave_Rapport_de_projet.pdf) (sources dans [docs/rapport-latex](docs/rapport-latex))
+- Rapport du module Paiement électronique : [docs/rapport/CampusSave_Rapport_Paiement_electronique.pdf](docs/rapport/CampusSave_Rapport_Paiement_electronique.pdf)
+- Cahier des charges : [docs/cahier-des-charges/CampusSave_Cahier_des_charges.pdf](docs/cahier-des-charges/CampusSave_Cahier_des_charges.pdf)
+
+Projet réalisé par Ranim Oubaia, Eya Oueslati, Ahmed Hassiaoui, Ines Ben Ahmed Hachana, Azer Khazri et Hamza Trabelsi, encadré par Mme Afef Slama et Mme Hanen Chamakhi. Dépôt d'équipe : https://github.com/RanimObaia/Groupe03Equipe01
+
+---
+# CampusSave
+
 **Plateforme intelligente de lutte contre le gaspillage alimentaire**
 Projet intégrateur — 3ème année E-Business / Business Computing, ESSECT (2026)
 Modules : Intégration Web · Développement Mobile · Paiement Électronique
